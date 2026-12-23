@@ -1,0 +1,59 @@
+/* egy_lib layout only. Every colour / size / radius comes from kit/tokens.css. */
+html, body { width: 100%; height: 100%; overflow: hidden; user-select: none; }
+
+.egy-layer { position: fixed; pointer-events: none; z-index: 10; }
+
+/* ── Toasts ─────────────────────────────────────────────────────────────── */
+.egy-toasts { gap: var(--space-2); }
+.egy-toasts[data-pos="top-end"]      { inset-block-start: var(--space-6); inset-inline-end: var(--space-6); }
+.egy-toasts[data-pos="top-start"]    { inset-block-start: var(--space-6); inset-inline-start: var(--space-6); }
+.egy-toasts[data-pos="top-center"]   { inset-block-start: var(--space-6); left: 50%; transform: translateX(-50%); } /* centring is physical, not logical */
+.egy-toasts[data-pos="bottom-end"]   { inset-block-end: var(--space-6); inset-inline-end: var(--space-6); flex-direction: column-reverse; }
+.egy-toasts[data-pos="bottom-start"] { inset-block-end: var(--space-6); inset-inline-start: var(--space-6); flex-direction: column-reverse; }
+.egy-toasts[data-pos="middle-end"]   { inset-block-start: 40%; inset-inline-end: var(--space-6); }
+
+.egy-toast { animation: egy-in-end .2s ease-out both; }
+.egy-toast.is-leaving { animation: egy-out-end .2s ease-in both; }
+[data-pos$="start"] .egy-toast { animation-name: egy-in-start; }
+[data-pos$="start"] .egy-toast.is-leaving { animation-name: egy-out-start; }
+.egy-toast__count { margin-inline-start: var(--space-2); font: var(--text-readout); color: var(--ink-subtle); }
+.egy-toast__timer { animation: egy-timer linear forwards; transform: scaleX(1); }
+[dir="rtl"] .egy-toast__timer { transform-origin: right; }
+
+/* Mixed Arabic / English: every text line takes the direction of its own content
+   (an English message on an Arabic server keeps "?" at the end, and vice versa). */
+.egy-toast__title, .egy-toast__msg, .egy-dialog__title, .egy-dialog__text,
+.egy-progress__top span, .egy-keyhint span:not(.egy-key) { unicode-bidi: plaintext; }
+.egy-toast__count { unicode-bidi: isolate; direction: ltr; margin-inline: var(--space-2); }
+
+/* ── Progress ───────────────────────────────────────────────────────────── */
+.egy-progress-wrap { inset-block-end: 12vh; left: 50%; transform: translateX(-50%); }
+.egy-progress-wrap .egy-progress { animation: egy-in-up .2s ease-out both; }
+.egy-progress__bar.is-running { width: 0; animation: egy-fill linear forwards; }
+.egy-progress__foot { display: flex; justify-content: flex-end; font-size: 12px; color: var(--ink-muted); }
+.egy-progress__foot .egy-key { min-width: 20px; height: 20px; font-size: 11px; margin-inline-end: 6px; }
+
+/* ── TextUI (key hint prompt) ───────────────────────────────────────────── */
+.egy-textui[data-pos="bottom-center"] { inset-block-end: 6vh; left: 50%; transform: translateX(-50%); }
+.egy-textui[data-pos="middle-start"]  { inset-block-start: 50%; inset-inline-start: var(--space-6); }
+.egy-textui[data-pos="middle-end"]    { inset-block-start: 50%; inset-inline-end: var(--space-6); }
+.egy-textui .egy-keyhint { box-shadow: var(--shadow-panel); backdrop-filter: blur(12px); animation: egy-in-up .15s ease-out both; }
+
+/* ── Dialog ─────────────────────────────────────────────────────────────── */
+.egy-dialog-layer { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--scrim); }
+.egy-dialog-layer[hidden] { display: none; }
+.egy-dialog { animation: egy-in-up .2s ease-out both; }
+
+/* ── Motion (tokens: 120–200ms, no bounce) ──────────────────────────────── */
+@keyframes egy-in-end    { from { opacity: 0; transform: translateX(8px); }  to { opacity: 1; transform: none; } }
+@keyframes egy-out-end   { to   { opacity: 0; transform: translateX(8px); } }
+@keyframes egy-in-start  { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes egy-out-start { to   { opacity: 0; transform: translateX(-8px); } }
+[dir="rtl"] .egy-toasts[data-pos$="end"] .egy-toast { animation-name: egy-in-start; }
+[dir="rtl"] .egy-toasts[data-pos$="end"] .egy-toast.is-leaving { animation-name: egy-out-start; }
+@keyframes egy-in-up     { from { opacity: 0; transform: translateY(8px); }  to { opacity: 1; transform: none; } }
+@keyframes egy-timer     { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes egy-fill      { from { width: 0; } to { width: 100%; } }
+
+/* ── Browser dev mode ───────────────────────────────────────────────────── */
+#dev { position: fixed; inset-block-end: var(--space-4); inset-inline-start: var(--space-4); z-index: 30; display: flex; gap: var(--space-2); flex-wrap: wrap; max-width: 60vw; }

@@ -1,0 +1,41 @@
+{
+  "title": "Egypt Studio Library",
+  "escrow": false,
+  "license": "lib",
+  "test": "tests/run.lua",
+  "tagline": {
+    "en": "Free shared library for every Egypt Studio script: ESX / QBCore / Qbox bridge, UI and security.",
+    "ar": "المكتبة المجانية لكل سكربتات Egypt Studio: bridge لـ ESX و QBCore و Qbox، وواجهة، وحماية."
+  },
+  "features": {
+    "en": [
+      "One API for ESX, QBCore and Qbox (players, jobs, money, items, vehicles, society, keys)",
+      "ox_inventory, qs-inventory, qb-inventory, ox_target, qb-target, illenium-appearance, pma-voice adapters",
+      "Notify, Progress, Confirm and TextUI with the same look in every script (Arabic RTL + English)",
+      "Security helpers: rate limits, distance checks, SecureEvent, Discord logs from convars"
+    ],
+    "ar": [
+      "API واحدة لـ ESX و QBCore و Qbox (اللاعبين، والوظايف، والفلوس، والأيتمز، والعربيات، والحسابات، والمفاتيح)",
+      "adapters لـ ox_inventory و qs-inventory و qb-inventory و ox_target و qb-target و illenium-appearance و pma-voice",
+      "Notify و Progress و Confirm و TextUI بنفس الشكل في كل السكربتات (عربي RTL + إنجليزي)",
+      "أدوات حماية: rate limit، ومسافة، و SecureEvent، و Discord logs من convars"
+    ]
+  },
+  "requires": [
+    "ox_lib",
+    "oxmysql",
+    "ESX Legacy / QBCore / Qbox"
+  ],
+  "showcase": [
+    {
+      "q": "demo=1",
+      "name": "ui-en",
+      "size": "1280,720"
+    },
+    {
+      "q": "demo=1&ar=1&dialog=1",
+      "name": "ui-ar",
+      "size": "1280,720"
+    }
+  ]
+}

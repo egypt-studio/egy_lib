@@ -1,0 +1,154 @@
+/* FiveM Scripts UI Kit — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --bg-scene: #0b0d10; /* Stand-in for the game world behind the UI. Previews and browser dev mode only; in game the NUI page background is transparent. */
+  --surface: #14171c; /* Solid panel and device background. */
+  --surface-glass: #14171ceb; /* Panels, toasts and menus floating over the game. Pair with backdrop-filter blur(12px). */
+  --surface-raised: #1c2027; /* Buttons, item cards, hovered rows: anything sitting on a panel. */
+  --surface-sunken: #0f1216; /* Inputs, tracks, tab rails, panel footers. */
+  --line: #2a2f38; /* Hairline dividers and resting borders. */
+  --line-strong: #3d4450; /* Hovered borders, key caps, control outlines (3:1 on surface). */
+  --ink: #eef1f5; /* Primary text on surface, surface-glass, surface-raised and surface-sunken. */
+  --ink-muted: #9aa3b2; /* Secondary text, descriptions, labels. AA on every surface in both themes. */
+  --ink-subtle: #7d8696; /* Placeholders, metadata, counters. AA on surface only; keep it off surface-raised in light theme for long text. */
+  --accent: #f5b83d; /* Brand amber. Primary buttons, selected states, progress fill, focus. Server owners may override it per script via config. */
+  --accent-hover: #ffc95c; /* Hover fill for accent buttons. */
+  --accent-soft: #f5b83d24; /* Tinted background for selected items, accent badges, panel icon tiles. */
+  --accent-text: #f5b83d; /* Accent used as text or icon on surfaces and on accent-soft. */
+  --on-accent: #1a1204; /* Text and icons on an accent fill. Never white. */
+  --focus: #f5b83d; /* 2px keyboard / gamepad focus ring, 2px offset. */
+  --success: #3ddc97; /* Success text/icon: paid, unlocked, connected. */
+  --success-soft: #3ddc9724; /* Success badge and toast icon background. */
+  --danger: #f26363; /* Errors, destructive actions, stolen / wanted flags. */
+  --danger-soft: #f2636324; /* Danger badge, destructive button and toast icon background. */
+  --warning: #fb923c; /* Warnings: low fuel, expiring license, insurance missing. */
+  --warning-soft: #fb923c24; /* Warning badge and toast icon background. */
+  --info: #5aa9f7; /* Neutral information, radio channel, links. */
+  --info-soft: #5aa9f724; /* Info badge and toast icon background. */
+  --plate-bg: #f3f0e6; /* License plate face. Same in both themes: it is a physical object. */
+  --plate-ink: #0f1a3d; /* License plate characters on plate-bg. */
+  --scrim: #000000a6; /* Dim layer behind dialogs. */
+  --shadow-sm: 0 1px 2px #00000066; /* Selected tab, raised chip. */
+  --shadow-panel: 0 16px 40px #00000080; /* Floating panels, toasts, dialogs over the game. */
+}
+[data-theme="light"] {
+  --bg-scene: #e9ecf1;
+  --surface: #ffffff;
+  --surface-glass: #ffffffeb;
+  --surface-raised: #f5f7fa;
+  --surface-sunken: #eef1f5;
+  --line: #d7dce4;
+  --line-strong: #b4bcc8;
+  --ink: #12161c;
+  --ink-muted: #4d5665;
+  --ink-subtle: #687182;
+  --accent: #f5b83d;
+  --accent-hover: #e5a62a;
+  --accent-soft: #f5b83d33;
+  --accent-text: #8a5a00;
+  --on-accent: #1a1204;
+  --focus: #8a5a00;
+  --success: #12805a;
+  --success-soft: #12805a1f;
+  --danger: #c02626;
+  --danger-soft: #c026261f;
+  --warning: #b45309;
+  --warning-soft: #b453091f;
+  --info: #1f6fd1;
+  --info-soft: #1f6fd11f;
+  --plate-bg: #f3f0e6;
+  --plate-ink: #0f1a3d;
+  --scrim: #0b0d1066;
+  --shadow-sm: 0 1px 2px #12161c1f;
+  --shadow-panel: 0 12px 32px #12161c29;
+}
+:root {
+  --space-1: 4px; /* Icon to text inside a badge. */
+  --space-2: 8px; /* Gap between buttons, grid gaps for item cards. */
+  --space-3: 12px; /* Row padding, panel body gap. */
+  --space-4: 16px; /* Panel padding, button inline padding. */
+  --space-5: 20px; /* Large button inline padding. */
+  --space-6: 24px; /* Distance from screen edge for HUD elements and toasts. */
+  --space-8: 32px; /* Gap between major regions of a full-screen UI. */
+  --radius-sm: 4px; /* Badges, key caps, plates, toast icons. */
+  --radius-md: 8px; /* Buttons, inputs, rows, item cards, toasts. */
+  --radius-lg: 12px; /* Panels, dialogs, windows. */
+  --radius-xl: 20px; /* Physical devices: radio, key fob, laptop bezel. */
+  --radius-pill: 999px; /* Toggles, progress tracks, slider tracks, radial items. */
+  --control-sm: 28px; /* Compact buttons inside rows and toasts. */
+  --control-md: 36px; /* Default button and input height. */
+  --control-lg: 44px; /* Primary call to action in full-screen UIs, gamepad-friendly. */
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  --text-display: 700 32px/38px var(--font-sans); /* Big numbers and splash titles: payout screen, OS lock screen. */
+  --text-title: 600 20px/28px var(--font-sans); /* Window and dialog titles. */
+  --text-heading: 600 16px/24px var(--font-sans); /* Panel headers, section headers. */
+  --text-body: 400 14px/20px var(--font-sans); /* Default UI text. */
+  --text-body-strong: 600 14px/20px var(--font-sans); /* Row titles, button labels. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Descriptions under titles, helper text. */
+  --text-label: 600 12px/16px var(--font-sans); /* Field labels and overlines. Uppercase for Latin; leave Arabic as is. */
+  --text-readout-lg: 700 28px/32px var(--font-mono); /* License plates, radio frequency, altitude. */
+  --text-readout: 500 13px/18px var(--font-mono); /* Inline numbers, prices, key caps, counters. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.readout-lg {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

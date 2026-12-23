@@ -1,0 +1,72 @@
+/* Egypt Studio UI Kit — v2 components that are not in the design system yet.
+   Same rules as egy.css: tokens only, logical properties, prefix egy-.
+   When a component here is added to the design system, delete it from this file. */
+
+/* ── DeviceFrame: physical devices (key fob, radio, laptop bezel) ─────────── */
+.egy-device { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-panel); color: var(--ink); }
+.egy-device::before { content: ""; position: absolute; inset-block-start: 8px; inset-inline-start: 50%; width: 36px; height: 4px; margin-inline-start: -18px;
+  border-radius: var(--radius-pill); background: var(--line-strong); } /* key ring / grip */
+.egy-device--fob { width: 232px; }
+.egy-device__screen { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3);
+  border-radius: var(--radius-md); background: var(--surface-sunken); border: 1px solid var(--line); text-align: center; }
+.egy-device__name { font: var(--text-body-strong); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egy-device__status { display: flex; gap: var(--space-1); flex-wrap: wrap; justify-content: center; }
+.egy-device__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; }
+.egy-device__nav .egy-btn { flex: none; }
+.egy-device__count { font: var(--text-readout); color: var(--ink-subtle); }
+.egy-device__keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.egy-device__foot { display: flex; justify-content: center; gap: var(--space-3); font-size: 12px; color: var(--ink-muted); }
+.egy-device__foot .egy-key { direction: ltr; unicode-bidi: isolate; min-width: 20px; height: 20px; font-size: 11px; margin-inline-end: 4px; }
+
+/* round device button: icon + small label under it */
+.egy-dkey { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--ink-muted);
+  font: var(--text-caption); cursor: pointer; }
+.egy-dkey__cap { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--surface-raised);
+  border: 1px solid var(--line); border-block-end-width: 3px; color: var(--ink); transition: background .12s, border-color .12s, transform .06s; }
+.egy-dkey:hover .egy-dkey__cap { border-color: var(--line-strong); }
+.egy-dkey:active .egy-dkey__cap { transform: translateY(2px); border-block-end-width: 1px; }
+.egy-dkey:focus-visible { outline: none; }
+.egy-dkey:focus-visible .egy-dkey__cap { outline: 2px solid var(--focus); outline-offset: 2px; }
+.egy-dkey[aria-pressed="true"] .egy-dkey__cap { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.egy-dkey--danger[aria-pressed="true"] .egy-dkey__cap { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.egy-dkey[disabled] { opacity: .4; cursor: not-allowed; }
+.egy-dkey .egy-ico { width: 22px; height: 22px; }
+
+/* signal strength: 4 bars, --s = 0..4 */
+.egy-signal { direction: ltr; display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.egy-signal i { width: 3px; border-radius: 1px; background: var(--line-strong); }
+.egy-signal i:nth-child(1) { height: 25%; } .egy-signal i:nth-child(2) { height: 50%; }
+.egy-signal i:nth-child(3) { height: 75%; } .egy-signal i:nth-child(4) { height: 100%; }
+.egy-signal[data-s="1"] i:nth-child(-n+1), .egy-signal[data-s="2"] i:nth-child(-n+2),
+.egy-signal[data-s="3"] i:nth-child(-n+3), .egy-signal[data-s="4"] i:nth-child(-n+4) { background: var(--success); }
+.egy-signal[data-s="1"] i:nth-child(-n+1) { background: var(--warning); }
+
+/* arrows that mean previous / next follow the reading direction */
+[dir="rtl"] .egy-device__nav .egy-ico { transform: scaleX(-1); }
+
+/* ── Select: native <select> styled like egy-input (keyboard + gamepad work out of the box) ── */
+.egy-select { width: 100%; height: var(--control-md); padding-inline: var(--space-3) 32px; border-radius: var(--radius-md); border: 1px solid var(--line);
+  background-color: var(--surface-sunken); color: var(--ink); font: inherit; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-size: 5px 5px; background-repeat: no-repeat; background-position: right 16px center, right 11px center; }
+[dir="rtl"] .egy-select { background-position: left 11px center, left 16px center; }
+.egy-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.egy-select option { background: var(--surface); color: var(--ink); }
+
+/* ── EmptyState: one muted line where a list has nothing ── */
+.egy-empty { padding: var(--space-4) var(--space-3); text-align: center; font: var(--text-caption); color: var(--ink-subtle); }
+
+/* ── Swatch: pick a colour from a palette (hair, makeup, accent) ── */
+.egy-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 6px; }
+.egy-swatch { width: 100%; aspect-ratio: 1; border-radius: var(--radius-pill); border: 2px solid transparent; padding: 0; cursor: pointer;
+  background: var(--sw, #888); box-shadow: inset 0 0 0 1px #0000004d; transition: transform .1s; }
+.egy-swatch:hover { transform: scale(1.12); }
+.egy-swatch[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px #0000004d; }
+.egy-swatch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ── Stepper: previous / value / next for a numbered choice (styles, presets) ── */
+.egy-stepper { display: flex; align-items: center; gap: var(--space-2); }
+.egy-stepper__val { flex: 1; text-align: center; font: var(--text-readout); color: var(--ink); direction: ltr; unicode-bidi: isolate;
+  height: var(--control-md); line-height: var(--control-md); border-radius: var(--radius-md); background: var(--surface-sunken); border: 1px solid var(--line); }
+[dir="rtl"] .egy-stepper .egy-ico { transform: scaleX(-1); }

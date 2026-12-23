@@ -1,0 +1,260 @@
+# egy_lib
+
+The library our scripts run on. It lets one script work on ESX, QBCore and Qbox, and gives all of them the same notifications, progress bar and prompts. Free, and you need it for every Egypt Studio script.
+
+If you only bought a script, do the install part and stop there. The rest is for people writing their own.
+
+## Requirements
+
+- ESX Legacy, QBCore or Qbox
+- ox_lib
+- oxmysql
+- OneSync, or the server can't check distances
+
+## Install
+
+Order matters:
+
+```cfg
+ensure oxmysql
+ensure ox_lib
+ensure es_extended      # or qb-core / qbx_core
+ensure ox_inventory     # if you use it
+ensure egy_lib
+ensure egy_emotes       # our scripts go after egy_lib
+```
+
+When the server starts you should see a line like this in the console:
+
+```
+[egy_lib 0.1.0] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
+```
+
+If the framework says `standalone`, it didn't find yours. Most of the time that means egy_lib starts too early.
+
+## Settings
+
+All optional, all in `server.cfg`:
+
+```cfg
+setr egy:locale "ar"          # en or ar, default is en
+setr egy:accent "#f5b83d"     # main colour in every script
+
+# Discord logs. Use set, not setr, so players can't see the webhook
+set egy:webhook "https://discord.com/api/webhooks/..."
+set egy:webhook:security "https://discord.com/api/webhooks/..."
+```
+
+Notification position, duration and sounds are in `config.lua`.
+
+It finds your other resources by itself. If it picks the wrong one, set it yourself:
+
+| Convar | Values |
+| --- | --- |
+| `setr egy:framework` | `esx`, `qb`, `qbox`, `standalone` |
+| `setr egy:inventory` | `ox`, `qs`, `qb`, `core` |
+| `setr egy:target` | `ox_target`, `qb-target`, `fallback` |
+| `setr egy:clothing` | `illenium-appearance`, `fivem-appearance`, `qb-clothing`, `skinchanger` |
+| `set egy:keys` | `qbx_vehiclekeys`, `qb-vehiclekeys`, `wasabi_carlock` |
+
+`core` is the framework's own inventory. `fallback` shows a text prompt and uses E, for servers with no target script.
+
+## Supported resources
+
+| | |
+| --- | --- |
+| Inventory | ox_inventory, qs-inventory, qb-inventory, ps-inventory, lj-inventory, or the framework's own |
+| Society money | esx_addonaccount, Renewed-Banking, qb-banking, qb-management |
+| Vehicle keys | qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock |
+| Target | ox_target, qb-target |
+| Clothing | illenium-appearance, fivem-appearance, qb-clothing, skinchanger |
+| Radio | pma-voice |
+
+This is still 0.1. Players, jobs, money and items on the three frameworks have automated tests. Vehicle keys, clothing and the QB banking scripts don't yet, and key scripts like to change their exports between versions. If one doesn't work for you, tell us which version you're on.
+
+---
+
+## Using it in your own script
+
+```lua
+-- fxmanifest.lua
+dependencies { 'ox_lib', 'egy_lib' }
+
+shared_scripts {
+    '@ox_lib/init.lua',
+    '@egy_lib/init.lua',
+    'config.lua',
+}
+```
+
+That gives you a global called `Egy`. The code loads inside your resource, the same way ox_lib does, so your zones and usable items belong to your script. Only the UI is shared.
+
+### Example
+
+```lua
+-- server.lua
+Egy.SecureEvent('myshop:buy', { rateLimit = 1000, coords = Config.Shop, distance = 6.0 }, function(src, itemId)
+    local item = Config.Items[itemId]
+    if not item then return Egy.Flag(src, 'unknown item ' .. tostring(itemId)) end
+
+    if not Egy.CanCarry(src, item.name, 1) then
+        return Egy.Notify(src, { title = 'You can\'t carry that', type = 'warning' })
+    end
+    if not Egy.Pay(src, item.price, 'myshop') then
+        return Egy.Notify(src, { title = 'Not enough money', type = 'danger' })
+    end
+
+    Egy.AddItem(src, item.name, 1)
+end)
+```
+
+`SecureEvent` is a net event with the checks already done. If a player spams it or is too far away, your function never runs. Take prices from the config like above, never from the client.
+
+### Server
+
+**Players and jobs**
+
+| Function | Returns |
+| --- | --- |
+| `Egy.GetPlayer(src)` | `{ source, identifier, name, job }` or `nil` |
+| `Egy.GetIdentifier(src)` | ESX identifier or citizenid |
+| `Egy.GetName(src)` | Character name |
+| `Egy.GetNameByIdentifier(id)` | Character name, works offline too |
+| `Egy.GetSourceFromIdentifier(id)` | Player id if online |
+| `Egy.GetJob(src)` | `{ name, label, grade, gradeName, gradeLabel, isBoss, onDuty }` |
+| `Egy.HasJob(src, jobs, minGrade, requireDuty)` | `true` / `false` |
+| `Egy.SetDuty(src, onDuty)` | QBCore and Qbox only, `false` on ESX |
+| `Egy.GetPlayers()` | List of ids |
+| `Egy.GetPlayersWithJob(jobs, requireDuty)` | List of ids |
+
+`jobs` can be `'police'`, `{ 'police', 'sheriff' }` or `{ police = 2 }`, where the number is the lowest grade allowed.
+
+**Money**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.GetMoney(src, account)` | `'cash'`, `'bank'`, or `'dirty'` on ESX |
+| `Egy.AddMoney(src, account, amount, reason)` | |
+| `Egy.RemoveMoney(src, account, amount, reason)` | `false` if they don't have enough |
+| `Egy.Pay(src, amount, reason)` | Tries cash, then bank. Returns the one it used, or `false` |
+| `Egy.GetSocietyMoney(job)` | `nil` if there is no banking script |
+| `Egy.AddSocietyMoney(job, amount, reason)` | |
+| `Egy.RemoveSocietyMoney(job, amount, reason)` | `false` if the account is short |
+
+Don't call `GetMoney` and then remove. `RemoveMoney` checks the balance itself, so use its result.
+
+**Items and weapons**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.GetItemCount(src, item)` | |
+| `Egy.HasItem(src, item, count)` | |
+| `Egy.CanCarry(src, item, count)` | |
+| `Egy.AddItem(src, item, count, metadata)` | |
+| `Egy.RemoveItem(src, item, count, metadata)` | `false` if they have less than that |
+| `Egy.RegisterUsable(item, function(src, itemData) end)` | |
+| `Egy.GetItemLabel(item)`, `Egy.GetItemImage(item)` | |
+| `Egy.HasWeapon(src, name)` | |
+| `Egy.GiveWeapon(src, name, ammo)`, `Egy.RemoveWeapon(src, name)` | |
+
+**Vehicles and keys**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.GetVehicleOwner(plate)` | Identifier or citizenid |
+| `Egy.IsVehicleOwner(src, plate)` | |
+| `Egy.GetVehicleByPlate(plate)` | The spawned vehicle, or `nil` |
+| `Egy.GiveKeys(src, plate, vehicle)`, `Egy.RemoveKeys(src, plate, vehicle)` | |
+| `Egy.HasKeys(src, plate, vehicle)` | Only qbx_vehiclekeys can answer. `nil` on the others |
+
+**Checks and logs**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.SecureEvent(name, options, handler)` | Options: `rateLimit`, `jobs`, `onDuty`, `coords`, `distance` |
+| `Egy.RateLimit(src, key, ms)` | `true` means go ahead |
+| `Egy.IsNear(src, coords, distance, strict)` | |
+| `Egy.IsNearPlayer(src, target, distance)` | |
+| `Egy.GetCoords(src)` | |
+| `Egy.ValidAmount(amount, max)` | Whole number above 0 |
+| `Egy.Log(category, src, message, fields)` | Goes to `egy:webhook:<category>`, or `egy:webhook` if that isn't set |
+| `Egy.Flag(src, reason, data)` | Logs a suspicious request. It doesn't kick anyone |
+| `Egy.Notify(src, data)` | `-1` sends it to everyone |
+
+Without OneSync the server doesn't know where players are, so the distance checks pass. Pass `strict = true` to `IsNear` if you want it to fail instead.
+
+### Client
+
+**UI**
+
+```lua
+Egy.Notify('Saved', 'success')
+Egy.Notify({ title = 'Garage', message = 'Your car is ready', type = 'info', duration = 4000 })
+
+local done = Egy.Progress({
+    label = 'Repairing',
+    duration = 5000,
+    canCancel = true,
+    anim = { dict = 'mini@repair', clip = 'fixing_a_ped' },
+    disable = { move = true, car = true, combat = true },
+})
+
+local yes = Egy.Confirm({ title = 'Sell this car?', message = 'You can\'t undo this.', danger = true })
+
+Egy.ShowTextUI('Open the garage', { key = 'E' })
+Egy.HideTextUI()
+```
+
+Types are `success`, `danger`, `warning` and `info`. `Progress` and `Confirm` wait for the player and return `true` or `false`.
+
+**Target**
+
+```lua
+local zone = Egy.AddBoxZone({
+    name = 'locker',
+    coords = vec3(452.6, -992.8, 30.6),
+    size = vec3(1.5, 1.5, 2.0),
+    options = {
+        {
+            label = 'Open locker',
+            icon = 'fa-solid fa-shirt',
+            distance = 2.0,
+            jobs = { police = 0 },
+            onSelect = function(data) end,
+        },
+    },
+})
+
+Egy.RemoveZone(zone)
+```
+
+There's also `AddLocalEntity` / `RemoveLocalEntity` and `AddModel` / `RemoveModel`, with the same `options`. Models need ox_target or qb-target.
+
+**Player**
+
+`Egy.IsLoaded()`, `Egy.GetJob()`, `Egy.HasJob(jobs, minGrade, requireDuty)`, `Egy.OnJobChange(cb)`, `Egy.OnPlayerLoaded(cb)`, `Egy.OnPlayerUnload(cb)`
+
+Use these to show or hide things. Check the job again on the server before you give anything out.
+
+**Clothing**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.GetAppearance()`, `Egy.SetAppearance(data)` | The format depends on the clothing script. Not available with qb-clothing |
+| `Egy.SaveAppearance()` | Saves what the player is wearing now |
+| `Egy.ApplyOutfit({ components = { [11] = { 55, 0 } }, props = { [0] = { 46, 0 } } })` | Works with any clothing script. Doesn't save |
+| `Egy.SetHair(style, color, highlight)` | Doesn't save |
+
+**Radio**
+
+`Egy.SetRadioChannel(channel)` (`0` turns it off), `Egy.GetRadioChannel()`, `Egy.SetRadioVolume(volume)` from `0.0` to `1.0`
+
+### Translations
+
+Put your texts in `locales/en.json` and `locales/ar.json`, and add `'locales/*.json'` to `files` in your manifest.
+
+```lua
+Egy.L('paid', 500)   -- "paid": "You paid $%s"
+```
+
+A text that's missing in the server's language falls back to English.
