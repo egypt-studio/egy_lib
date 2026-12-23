@@ -47,6 +47,15 @@ function U.jobMap(jobs, minGrade)
     return map
 end
 
+-- groups = { [name] = { grade, active } }: is one of them in `jobs` with a high enough grade?
+function U.inGroups(groups, jobs, minGrade, requireActive)
+    for name, need in pairs(U.jobMap(jobs, minGrade)) do
+        local g = groups[name]
+        if g and (g.grade or 0) >= need and (g.active or not requireActive) then return true end
+    end
+    return false
+end
+
 -- Awaits an async callback-style function: U.await(function(resolve) TriggerEvent('x', resolve) end)
 function U.await(fn, timeoutMs)
     local p, done = promise.new(), false

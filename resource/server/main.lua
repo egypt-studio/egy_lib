@@ -1,6 +1,11 @@
 -- egy_lib server runtime: Discord log queue + startup report.
 -- (init.lua is also loaded here, so egy_lib can print what it detected.)
 
+-- ── vRP: load our adapter inside the vrp resource (see resource/server/vrp.lua) ─
+if Egy.framework == 'vrp' then
+    TriggerEvent('vRP:proxy', 'loadScript', { 'egy_lib', 'resource/server/vrp', n = 2 }, 'egy_lib', -1)
+end
+
 -- ── Discord logs ─────────────────────────────────────────────────────────────
 -- Webhooks come ONLY from server convars (never from client files):
 --   set egy:webhook "..."                 default
@@ -79,7 +84,7 @@ CreateThread(function()
         Egy.framework,
         Egy.inventory,
         Egy.framework == 'esx' and 'esx_addonaccount' or (U.firstStarted({ 'Renewed-Banking', 'qb-banking', 'qb-management' }) or 'none'),
-        U.firstStarted({ 'qbx_vehiclekeys', 'qb-vehiclekeys', 'wasabi_carlock' }) or 'none',
+        U.firstStarted({ 'qbx_vehiclekeys', 'qb-vehiclekeys', 'wasabi_carlock' }) or (Egy.framework == 'nd' and 'ND_Core') or 'none',
         GetConvar('onesync', 'off')
     ))
     if GetConvar('onesync', 'off') == 'off' then

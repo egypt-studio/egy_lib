@@ -11,14 +11,16 @@
     "en": [
       "One API for ESX, QBCore and Qbox (players, jobs, money, items, vehicles, society, keys)",
       "ox_inventory, qs-inventory, qb-inventory, ox_target, qb-target, illenium-appearance, pma-voice adapters",
-      "Notify, Progress, Confirm and TextUI with the same look in every script (Arabic RTL + English)",
-      "Security helpers: rate limits, distance checks, SecureEvent, Discord logs from convars"
+      "Notify, Progress, Confirm, context menus, input dialogs and TextUI with the same look in every script (Arabic RTL + English)",
+      "Security helpers: rate limits, distance checks, SecureEvent, Discord logs from convars",
+      "ESX / QBCore / Qbox notifications in the same style (esx_notify bridge included; one-line hook for QB / Qbox)"
     ],
     "ar": [
       "API واحدة لـ ESX و QBCore و Qbox (اللاعبين، والوظايف، والفلوس، والأيتمز، والعربيات، والحسابات، والمفاتيح)",
       "adapters لـ ox_inventory و qs-inventory و qb-inventory و ox_target و qb-target و illenium-appearance و pma-voice",
-      "Notify و Progress و Confirm و TextUI بنفس الشكل في كل السكربتات (عربي RTL + إنجليزي)",
-      "أدوات حماية: rate limit، ومسافة، و SecureEvent، و Discord logs من convars"
+      "Notify و Progress و Confirm وقوايم Context ونوافذ Input و TextUI بنفس الشكل في كل السكربتات (عربي RTL + إنجليزي)",
+      "أدوات حماية: rate limit، ومسافة، و SecureEvent، و Discord logs من convars",
+      "إشعارات ESX و QBCore و Qbox بنفس الشكل (معاه esx_notify جاهز، وسطر واحد لـ QB و Qbox)"
     ]
   },
   "requires": [
@@ -36,6 +38,19 @@
       "q": "demo=1&ar=1&dialog=1",
       "name": "ui-ar",
       "size": "1280,720"
+    },
+    {
+      "q": "demo=1&menu=1",
+      "name": "menu-en",
+      "size": "1280,720"
+    },
+    {
+      "q": "demo=1&ar=1&input=1",
+      "name": "input-ar",
+      "size": "1280,720"
     }
+  ],
+  "bundle": [
+    "esx_notify"
   ]
 }

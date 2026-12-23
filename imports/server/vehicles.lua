@@ -9,6 +9,8 @@ local queries = {
     esx  = 'SELECT `owner` AS owner FROM `owned_vehicles` WHERE `plate` = ? OR `plate` = ? LIMIT 1',
     qb   = 'SELECT `citizenid` AS owner FROM `player_vehicles` WHERE `plate` = ? OR `plate` = ? LIMIT 1',
     qbox = 'SELECT `citizenid` AS owner FROM `player_vehicles` WHERE `plate` = ? OR `plate` = ? LIMIT 1',
+    ox   = 'SELECT `owner` AS owner FROM `vehicles` WHERE `plate` = ? OR `plate` = ? LIMIT 1',
+    nd   = 'SELECT `owner` AS owner FROM `nd_vehicles` WHERE `plate` = ? OR `plate` = ? LIMIT 1',
 }
 
 local function scalar(query, params)
@@ -27,7 +29,8 @@ function Egy.GetVehicleOwner(plate)
     plate = Egy.NormalizePlate(plate)
     if not q or not plate or plate == '' then return nil end
     local padded = plate .. string.rep(' ', math.max(0, 8 - #plate))
-    return scalar(q, { plate, padded })
+    local owner = scalar(q, { plate, padded })
+    return owner and tostring(owner) or nil     -- ox / ND: numeric character id, same form as Egy.GetIdentifier
 end
 
 function Egy.IsVehicleOwner(src, plate)

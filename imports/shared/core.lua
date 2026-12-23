@@ -8,6 +8,9 @@ local function detectFramework()
     if U.started('qbx_core') then return 'qbox' end
     if U.started('qb-core') then return 'qb' end
     if U.started('es_extended') then return 'esx' end
+    if U.started('ox_core') then return 'ox' end
+    if U.started('ND_Core') then return 'nd' end
+    if U.started('vrp') then return 'vrp' end
     return 'standalone'
 end
 
@@ -24,7 +27,7 @@ Egy.framework = detectFramework()
 Egy.inventory = detectInventory(Egy.framework)
 
 local core
---- The framework's core object (ESX / QBCore). Qbox: nil (use exports.qbx_core).
+--- The framework's core object (ESX / QBCore). Others: nil (they work through exports).
 function Egy.getCore()
     if core ~= nil then return core or nil end
     local fw = Egy.framework
@@ -43,8 +46,11 @@ Egy.accounts = ({
     esx  = { cash = 'money', bank = 'bank', dirty = 'black_money' },
     qb   = { cash = 'cash',  bank = 'bank' },
     qbox = { cash = 'cash',  bank = 'bank' },
+    ox   = { cash = 'money', bank = 'bank' },   -- cash is the ox_inventory item
+    nd   = { cash = 'cash',  bank = 'bank' },
+    vrp  = { cash = 'cash',  bank = 'bank' },   -- wallet / bank
 })[Egy.framework] or {}
 
 if Egy.framework == 'standalone' and Egy.context == 'server' then
-    U.warn('no framework found (es_extended / qb-core / qbx_core). Player, money and job functions will return defaults.')
+    U.warn('no framework found (es_extended / qb-core / qbx_core / ox_core / ND_Core / vrp). Player, money and job functions will return defaults.')
 end

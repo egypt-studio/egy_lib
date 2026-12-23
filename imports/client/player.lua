@@ -27,6 +27,51 @@ local function normalizeQb(j)
     }
 end
 
+-- ox_core / ND_Core / vRP: several groups per character (same shape as Egy.GetGroups on the server)
+local multiGroup = fw == 'ox' or fw == 'nd' or fw == 'vrp'
+local groups = {}
+
+local function readGroups()
+    local out, ready = {}, false
+    if fw == 'ox' then
+        local ok, list = pcall(function() return exports.ox_core:CallPlayer('getGroups') end)
+        local p = ok and exports.ox_core:GetPlayer()
+        ready = p and p.charId ~= nil
+        if ready then
+            local active = exports.ox_core:CallPlayer('get', 'activeGroup')
+            for name, grade in pairs(list or {}) do
+                if tonumber(grade) and grade > 0 then
+                    local info = GlobalState['group.' .. name] or {}
+                    local grades = info.grades or {}
+                    out[name] = { label = info.label or name, grade = grade, gradeLabel = grades[grade],
+                        isJob = info.type == 'job', isBoss = #grades > 1 and grade == #grades, active = active == name }
+                end
+            end
+        end
+    elseif fw == 'nd' then
+        local p = exports.ND_Core:getPlayer()
+        ready = p ~= nil
+        for name, g in pairs(p and p.groups or {}) do
+            out[name] = { label = g.label or name, grade = tonumber(g.rank) or 0, gradeLabel = tostring(g.rankName or ''),
+                isJob = g.isJob == true or p.job == name, isBoss = g.isBoss == true, active = true }
+        end
+    elseif fw == 'vrp' then
+        local list = LocalPlayer.state['egy:groups']    -- set by egy_lib/resource/server/vrp.lua
+        ready = list ~= nil
+        for name, g in pairs(list or {}) do
+            out[name] = { label = g.label, grade = 0, isJob = g.isJob, isBoss = false, active = true }
+        end
+    end
+    groups = out
+    local j
+    for name, g in pairs(out) do
+        if g.isJob and (not j or g.active) then
+            j = { name = name, label = g.label, grade = g.grade, gradeName = g.gradeLabel or '', isBoss = g.isBoss, onDuty = g.active }
+        end
+    end
+    return ready, j or { name = 'unemployed', label = 'Unemployed', grade = 0, gradeName = '', isBoss = false, onDuty = false }
+end
+
 local function setJob(newJob)
     if not newJob then return end
     job = newJob
@@ -49,9 +94,22 @@ local function readNow()
     elseif fw == 'qbox' then
         local data = exports.qbx_core:GetPlayerData()
         if data and data.job then job = normalizeQb(data.job); loaded = true end
+    elseif multiGroup then
+        local ready, j = readGroups()
+        if ready then job = j; loaded = true end
     end
 end
 readNow()
+
+-- the framework's own handler for the same event may run after ours: read a moment later
+local function refresh()
+    SetTimeout(250, function()
+        local ready, j = readGroups()
+        if not ready then return end
+        if not loaded then setLoaded(true) end
+        setJob(j)
+    end)
+end
 
 if fw == 'esx' then
     RegisterNetEvent('esx:playerLoaded', function(xPlayer)
@@ -73,12 +131,24 @@ elseif fw == 'qb' or fw == 'qbox' then
         job.onDuty = onDuty == true
         setJob(job)
     end)
+elseif fw == 'ox' then
+    AddEventHandler('ox:playerLoaded', refresh)
+    AddEventHandler('ox:player:activeGroup', refresh)
+    RegisterNetEvent('ox:setGroup', refresh)
+    RegisterNetEvent('ox:playerLogout', function() setLoaded(false) end)
+elseif fw == 'nd' then
+    RegisterNetEvent('ND:characterLoaded', refresh)
+    RegisterNetEvent('ND:updateCharacter', refresh)
+    RegisterNetEvent('ND:characterUnloaded', function() setLoaded(false) end)
+elseif fw == 'vrp' then
+    AddStateBagChangeHandler('egy:groups', ('player:%s'):format(GetPlayerServerId(PlayerId())), refresh)
 end
 
 function Egy.IsLoaded() return loaded end
 function Egy.GetJob() return job end
 
 function Egy.HasJob(jobs, minGrade, requireDuty)
+    if multiGroup then return U.inGroups(groups, jobs, minGrade, requireDuty) end
     local need = U.jobMap(jobs, minGrade)[job.name]
     if need == nil or job.grade < need then return false end
     if requireDuty and not job.onDuty then return false end

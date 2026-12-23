@@ -47,8 +47,8 @@ function Egy.SaveAppearance()
     end
 end
 
-function Egy.ApplyOutfit(outfit)
-    local ped = PlayerPedId()
+function Egy.ApplyOutfit(outfit, ped)   -- ped: optional (e.g. a local preview copy)
+    ped = ped or PlayerPedId()
     for id, v in pairs(outfit.components or {}) do
         SetPedComponentVariation(ped, tonumber(id), v[1], v[2] or 0, 0)
     end

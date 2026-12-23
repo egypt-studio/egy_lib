@@ -1,0 +1,21 @@
+Egypt Studio Library (esx_notify) v0.3.0
+Copyright (c) 2026 Egypt Studio. All rights reserved.
+
+FREE LICENSE
+
+egy_lib is the free shared library used by Egypt Studio resources. It is not
+escrowed so you can read, debug and adapt it.
+
+You MAY:
+  - use it on any number of FiveM servers, for free;
+  - change it for your own servers (adapters, UI, translations);
+  - use it as a dependency of your own resources.
+
+You may NOT:
+  - sell it, or sell a changed copy of it, alone or inside another product;
+  - publish it under a different name or remove this notice.
+
+Provided "as is", without warranty of any kind. Egypt Studio is not liable for
+any damage caused by its use.
+
+Egypt Studio — 2026

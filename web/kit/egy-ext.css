@@ -70,3 +70,21 @@
 .egy-stepper__val { flex: 1; text-align: center; font: var(--text-readout); color: var(--ink); direction: ltr; unicode-bidi: isolate;
   height: var(--control-md); line-height: var(--control-md); border-radius: var(--radius-md); background: var(--surface-sunken); border: 1px solid var(--line); }
 [dir="rtl"] .egy-stepper .egy-ico { transform: scaleX(-1); }
+
+/* ── DialogueBox: an NPC speaking + numbered choices (bottom-centre, over the game) ── */
+.egy-dialogue { width: min(640px, 92vw); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg); background: var(--surface-glass); border: 1px solid var(--line); box-shadow: var(--shadow-panel); backdrop-filter: blur(12px); }
+.egy-dialogue__who { display: flex; align-items: center; gap: var(--space-3); }
+.egy-dialogue__avatar { width: 40px; height: 40px; flex: none; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.egy-dialogue__name { font: var(--text-heading); }
+.egy-dialogue__text { margin: 0; font: var(--text-body); font-size: 15px; line-height: 22px; color: var(--ink); min-height: 22px; unicode-bidi: plaintext; }
+.egy-dialogue__text.is-typing::after { content: "▍"; color: var(--accent-text); animation: egy-blink .8s steps(1) infinite; }
+.egy-dialogue__choices { display: grid; gap: var(--space-2); }
+.egy-choice { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-md); padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.egy-choice:hover { border-color: var(--line-strong); }
+.egy-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.egy-choice .egy-key { flex: none; }
+.egy-choice__label { flex: 1; unicode-bidi: plaintext; }
+.egy-choice__end { font: var(--text-readout); color: var(--ink-subtle); direction: ltr; unicode-bidi: isolate; }
+@keyframes egy-blink { 50% { opacity: 0; } }

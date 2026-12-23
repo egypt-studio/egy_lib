@@ -126,19 +126,24 @@ end
 -- ── API ──────────────────────────────────────────────────────────────────────
 local zoneCount = 0
 
+-- ox_target and qb-target test the point you look at, often the floor: a zone that ends a few mm
+-- above it never opens. Every zone reaches this much lower.
+local FLOOR = 0.3
+
 function Egy.AddBoxZone(data)
     zoneCount = zoneCount + 1
     local size = data.size or vec3(1.5, 1.5, 2.0)
     local name = ('%s:%s'):format(GetCurrentResourceName(), data.name or zoneCount)
     if target == 'ox_target' then
         return exports.ox_target:addBoxZone({
-            name = name, coords = data.coords, size = size, rotation = data.rotation or 0.0,
+            -- 0.3 m lower than asked, see FLOOR
+            name = name, coords = data.coords - vec3(0.0, 0.0, FLOOR / 2), size = size + vec3(0.0, 0.0, FLOOR), rotation = data.rotation or 0.0,
             debug = data.debug, options = toOx(data.options),
         })
     elseif target == 'qb-target' then
         exports['qb-target']:AddBoxZone(name, data.coords, size.x, size.y, {
             name = name, heading = data.rotation or 0.0, debugPoly = data.debug,
-            minZ = data.coords.z - size.z / 2, maxZ = data.coords.z + size.z / 2,
+            minZ = data.coords.z - size.z / 2 - FLOOR, maxZ = data.coords.z + size.z / 2,
         }, toQb(data.options))
         return name
     end

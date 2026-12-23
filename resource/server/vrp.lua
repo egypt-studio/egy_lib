@@ -1,0 +1,79 @@
+-- vRP 2 adapter. This file does NOT run in egy_lib: vRP objects can't leave the vrp
+-- resource, so egy_lib asks vRP to load it there (Proxy "vRP".loadScript). What it needs
+-- from vRP is handed out as plain data through exports.vrp:egy*.
+-- vRP keeps loaded scripts cached: after an egy_lib update restart the server, not only egy_lib.
+
+local function userOf(src)
+    local user = vRP.users_by_source[tonumber(src)]
+    if user and user:isReady() and user.cdata then return user end
+end
+
+local function groupsOf(user)
+    local out, cfg = {}, vRP.EXT.Group.cfg.groups
+    for name in pairs(user.cdata.groups or {}) do
+        local c = cfg[name] and cfg[name]._config or {}
+        out[name] = { label = c.title or name, isJob = c.gtype == 'job' }
+    end
+    return out
+end
+
+-- clients can't read vRP groups: replicate them (UI only, the server re-checks everything)
+local function sync(user)
+    if not user or not user.cdata then return end
+    Player(user.source).state:set('egy:groups', groupsOf(user), true)
+end
+
+exports('egyPlayer', function(src)
+    local user = userOf(src)
+    if not user then return nil end
+    local id = user.identity or {}
+    return { source = user.source, userId = user.id, charId = user.cid,
+        firstname = id.firstname, lastname = id.name, groups = groupsOf(user) }
+end)
+
+exports('egySourceFromChar', function(cid)
+    local user = vRP.users_by_cid[tonumber(cid)]
+    return user and user.source
+end)
+
+exports('egyGetMoney', function(src, account)
+    local user = userOf(src)
+    if not user then return 0 end
+    return (account == 'bank' and user:getBank() or account == 'cash' and user:getWallet()) or 0
+end)
+
+exports('egyAddMoney', function(src, account, amount)
+    local user = userOf(src)
+    if not user or type(amount) ~= 'number' or not (amount > 0) then return false end
+    if account == 'bank' then user:giveBank(amount) return true end
+    if account == 'cash' then user:giveWallet(amount) return true end
+    return false
+end)
+
+-- check + remove in one call: nothing can run in between
+exports('egyRemoveMoney', function(src, account, amount)
+    local user = userOf(src)
+    if not user or type(amount) ~= 'number' or not (amount > 0) then return false end
+    if account == 'cash' then return user:tryPayment(amount) == true end
+    if account == 'bank' and user:getBank() >= amount then
+        user:setBank(user:getBank() - amount)
+        return true
+    end
+    return false
+end)
+
+exports('egyRegisterJob', function(name, label)
+    local groups = vRP.EXT.Group.cfg.groups
+    if groups[name] then return false end
+    groups[name] = { _config = { title = label, gtype = 'job' }, name .. '.job' }
+    -- characters loaded before this line already have the group saved: refresh their label
+    for _, user in pairs(vRP.users) do sync(user) end
+    return true
+end)
+
+local Bridge = class('egy_bridge', vRP.Extension)
+Bridge.event = {}
+function Bridge.event:playerJoinGroup(user) sync(user) end
+function Bridge.event:playerLeaveGroup(user) sync(user) end
+function Bridge.event:playerSpawn(user) sync(user) end
+vRP:registerExtension(Bridge)

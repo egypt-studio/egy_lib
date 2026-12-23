@@ -1,6 +1,25 @@
 # Changelog
 
+## 0.3.0
+
+- Works on ox_core, ND_Core and vRP 2. Items on vRP aren't supported yet.
+- `Egy.RegisterJob` adds a job to your framework if it doesn't exist.
+- `Egy.GetGroups` returns every group of a character on ox_core, ND_Core and vRP.
+- Fixed: some zones close to the floor never showed their option in ox_target and qb-target.
+- Fixed: qb-vehiclekeys refused keys for vehicles more than 7.5 m away.
+- Vehicle keys on ND_Core.
+
+## 0.2.0
+
+- Menus and forms: `Egy.Context` and `Egy.Input`.
+- Progress bars can put props in the player's hands.
+- saltychat support, for radio and calls.
+- ESX, QBCore and Qbox notifications can use our style. Setup is in the README.
+- The console tells you when an egy script has an update. Turn it off with `set egy:versioncheck "false"`.
+- Old resource names can keep answering exports, with `Egy.ProvideExport`.
+- `Egy.ApplyOutfit` takes an optional ped.
+- Fonts are included, nothing loads from outside.
+
 ## 0.1.0
 
-- First release: ESX / QBCore / Qbox bridge, Notify / Progress / Confirm / TextUI, security helpers, locales.
-- Weapons (GiveWeapon / RemoveWeapon / HasWeapon, ESX loadout or inventory items) and SetDuty (QBCore / Qbox).
+- First release.

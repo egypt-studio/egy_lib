@@ -1,4 +1,4 @@
--- Vehicle keys (server). Adapters: qbx_vehiclekeys · qb-vehiclekeys · wasabi_carlock
+-- Vehicle keys (server). Adapters: qbx_vehiclekeys · qb-vehiclekeys · wasabi_carlock · ND_Core
 --   Egy.GiveKeys(src, plate, vehicle)   vehicle = server entity (needed by qbx_vehiclekeys)
 --   Egy.RemoveKeys(src, plate, vehicle)
 --   Egy.HasKeys(src, plate, vehicle)    -> true / false, or nil when the keys resource can't tell
@@ -9,7 +9,15 @@ local U = Egy.utils
 local function keysResource()
     local forced = GetConvar('egy:keys', 'auto')
     if forced ~= 'auto' then return forced end
-    return U.firstStarted({ 'qbx_vehiclekeys', 'qb-vehiclekeys', 'wasabi_carlock' })
+    return U.firstStarted({ 'qbx_vehiclekeys', 'qb-vehiclekeys', 'wasabi_carlock' }) or (Egy.framework == 'nd' and 'ND_Core' or nil)
+end
+
+-- modelName is given on purpose: without it ND_Core asks the client and waits for the answer
+local function ndAccess(src, plate, vehicle, access)
+    vehicle = vehicle or Egy.GetVehicleByPlate(plate)
+    if not vehicle then return false end
+    exports.ND_Core:giveVehicleAccess(src, vehicle, access, { plate = plate, modelName = plate })
+    return true
 end
 
 function Egy.GiveKeys(src, plate, vehicle)
@@ -21,11 +29,16 @@ function Egy.GiveKeys(src, plate, vehicle)
         exports.qbx_vehiclekeys:GiveKeys(src, vehicle)
         return true
     elseif r == 'qb-vehiclekeys' then
-        TriggerClientEvent('vehiclekeys:client:SetOwner', src, plate)
+        -- the export has no distance limit; the old client event refuses vehicles further than 7.5 m
+        if not pcall(function() exports['qb-vehiclekeys']:GiveKeys(src, plate) end) then
+            TriggerClientEvent('vehiclekeys:client:SetOwner', src, plate)
+        end
         return true
     elseif r == 'wasabi_carlock' then
         exports.wasabi_carlock:GiveKey(src, plate)
         return true
+    elseif r == 'ND_Core' then
+        return ndAccess(src, plate, vehicle, true)
     end
     return false
 end
@@ -39,11 +52,15 @@ function Egy.RemoveKeys(src, plate, vehicle)
         exports.qbx_vehiclekeys:RemoveKeys(src, vehicle)
         return true
     elseif r == 'qb-vehiclekeys' then
-        TriggerClientEvent('qb-vehiclekeys:client:RemoveKeys', src, plate)
+        if not pcall(function() exports['qb-vehiclekeys']:RemoveKeys(src, plate) end) then
+            TriggerClientEvent('qb-vehiclekeys:client:RemoveKeys', src, plate)
+        end
         return true
     elseif r == 'wasabi_carlock' then
         exports.wasabi_carlock:RemoveKey(src, plate)
         return true
+    elseif r == 'ND_Core' then
+        return ndAccess(src, plate, vehicle, false)
     end
     return false
 end

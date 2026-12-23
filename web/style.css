@@ -1,3 +1,4 @@
+/*! Egypt Studio Library v0.3.0 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt */
 /* egy_lib layout only. Every colour / size / radius comes from kit/tokens.css. */
 html, body { width: 100%; height: 100%; overflow: hidden; user-select: none; }
 
@@ -43,6 +44,27 @@ html, body { width: 100%; height: 100%; overflow: hidden; user-select: none; }
 .egy-dialog-layer { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--scrim); }
 .egy-dialog-layer[hidden] { display: none; }
 .egy-dialog { animation: egy-in-up .2s ease-out both; }
+
+/* ── Context menu (right side, game stays visible) ───────────────────────── */
+.egy-menu-layer { position: fixed; inset-block-start: 50%; inset-inline-end: var(--space-6); transform: translateY(-50%); z-index: 20; }
+.egy-menu-layer[hidden] { display: none; }
+.egy-menu { width: 340px; max-height: 72vh; display: flex; flex-direction: column; animation: egy-in-up .2s ease-out both; }
+.egy-menu__list { width: auto; padding: var(--space-2); overflow-y: auto; }
+.egy-menu .egy-row:focus-visible, .egy-menu .egy-row:focus { outline: none; background: var(--accent-soft); }
+.egy-menu .egy-row:focus .egy-row__icon { color: var(--accent-text); }
+.egy-menu .egy-row.is-disabled { opacity: .45; cursor: not-allowed; }
+.egy-menu .egy-row.is-disabled:hover { background: transparent; }
+.egy-menu__back .egy-row__icon svg { transform: scaleX(-1); }
+[dir="rtl"] .egy-menu__back .egy-row__icon svg { transform: none; }
+[dir="rtl"] .egy-menu__arrow svg { transform: scaleX(-1); }
+.egy-row__title, .egy-row__desc, .egy-panel__title, .egy-label, .egy-help { unicode-bidi: plaintext; }
+
+/* ── Input dialog ────────────────────────────────────────────────────────── */
+.egy-form { width: 420px; max-height: 86vh; overflow-y: auto; }
+.egy-form .egy-field { min-width: 0; }
+.egy-form__area { height: 84px; padding-block: var(--space-2); resize: none; }
+.egy-form__label { font-weight: 500; }
+.egy-form .egy-help:empty { display: none; }
 
 /* ── Motion (tokens: 120–200ms, no bounce) ──────────────────────────────── */
 @keyframes egy-in-end    { from { opacity: 0; transform: translateX(8px); }  to { opacity: 1; transform: none; } }

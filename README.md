@@ -1,12 +1,12 @@
 # egy_lib
 
-The library our scripts run on. It lets one script work on ESX, QBCore and Qbox, and gives all of them the same notifications, progress bar and prompts. Free, and you need it for every Egypt Studio script.
+The library our scripts run on. It lets one script work on ESX, QBCore, Qbox, ox_core, ND_Core and vRP 2, and gives all of them the same notifications, progress bar and prompts. Free, and you need it for every Egypt Studio script.
 
 If you only bought a script, do the install part and stop there. The rest is for people writing their own.
 
 ## Requirements
 
-- ESX Legacy, QBCore or Qbox
+- ESX Legacy, QBCore, Qbox, ox_core, ND_Core or vRP 2
 - ox_lib
 - oxmysql
 - OneSync, or the server can't check distances
@@ -18,7 +18,7 @@ Order matters:
 ```cfg
 ensure oxmysql
 ensure ox_lib
-ensure es_extended      # or qb-core / qbx_core
+ensure es_extended      # or qb-core, qbx_core, ox_core, ND_Core, vrp
 ensure ox_inventory     # if you use it
 ensure egy_lib
 ensure egy_emotes       # our scripts go after egy_lib
@@ -27,7 +27,7 @@ ensure egy_emotes       # our scripts go after egy_lib
 When the server starts you should see a line like this in the console:
 
 ```
-[egy_lib 0.1.0] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
+[egy_lib 0.3.0] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
 ```
 
 If the framework says `standalone`, it didn't find yours. Most of the time that means egy_lib starts too early.
@@ -43,6 +43,8 @@ setr egy:accent "#f5b83d"     # main colour in every script
 # Discord logs. Use set, not setr, so players can't see the webhook
 set egy:webhook "https://discord.com/api/webhooks/..."
 set egy:webhook:security "https://discord.com/api/webhooks/..."
+
+set egy:versioncheck "false"  # turns off the update check
 ```
 
 Notification position, duration and sounds are in `config.lua`.
@@ -51,11 +53,12 @@ It finds your other resources by itself. If it picks the wrong one, set it yours
 
 | Convar | Values |
 | --- | --- |
-| `setr egy:framework` | `esx`, `qb`, `qbox`, `standalone` |
+| `setr egy:framework` | `esx`, `qb`, `qbox`, `ox`, `nd`, `vrp`, `standalone` |
 | `setr egy:inventory` | `ox`, `qs`, `qb`, `core` |
 | `setr egy:target` | `ox_target`, `qb-target`, `fallback` |
 | `setr egy:clothing` | `illenium-appearance`, `fivem-appearance`, `qb-clothing`, `skinchanger` |
-| `set egy:keys` | `qbx_vehiclekeys`, `qb-vehiclekeys`, `wasabi_carlock` |
+| `set egy:keys` | `qbx_vehiclekeys`, `qb-vehiclekeys`, `wasabi_carlock`, `ND_Core` |
+| `setr egy:voice` | `pma-voice`, `saltychat` |
 
 `core` is the framework's own inventory. `fallback` shows a text prompt and uses E, for servers with no target script.
 
@@ -65,12 +68,46 @@ It finds your other resources by itself. If it picks the wrong one, set it yours
 | --- | --- |
 | Inventory | ox_inventory, qs-inventory, qb-inventory, ps-inventory, lj-inventory, or the framework's own |
 | Society money | esx_addonaccount, Renewed-Banking, qb-banking, qb-management |
-| Vehicle keys | qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock |
+| Vehicle keys | qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock, ND_Core |
 | Target | ox_target, qb-target |
 | Clothing | illenium-appearance, fivem-appearance, qb-clothing, skinchanger |
-| Radio | pma-voice |
+| Radio and calls | pma-voice, saltychat |
 
-This is still 0.1. Players, jobs, money and items on the three frameworks have automated tests. Vehicle keys, clothing and the QB banking scripts don't yet, and key scripts like to change their exports between versions. If one doesn't work for you, tell us which version you're on.
+On ox_core and ND_Core, items go through ox_inventory. Items on vRP aren't supported yet.
+
+Players, jobs and money have automated tests. Clothing and the QB banking scripts don't yet, and key scripts like to change their exports between versions. If one doesn't work for you, tell us which version you're on.
+
+## Framework notifications
+
+You can make your framework's own notifications look like ours.
+
+**ESX:** replace the original `esx_notify` folder with the one that comes with egy_lib, and start it after egy_lib.
+
+**QBCore:** in `qb-core/client/functions.lua`, replace `QBCore.Functions.Notify` with:
+
+```lua
+function QBCore.Functions.Notify(text, texttype, length, icon)
+    return exports.egy_lib:QBNotify(text, texttype, length, icon)
+end
+```
+
+**Qbox:** in `qbx_core/client/functions.lua`, first line inside `Notify`:
+
+```lua
+do return exports.egy_lib:QbxNotify(text, notifyType, duration, subTitle) end
+```
+
+and in `qbx_core/server/functions.lua`, first line inside `Notify`:
+
+```lua
+do return TriggerClientEvent('egy_lib:qbxNotify', source, text, notifyType, duration, subTitle) end
+```
+
+Scripts that call ox_lib's `lib.notify` directly keep the ox_lib look.
+
+## Updates
+
+Shortly after the server starts, egy_lib reads one public file with the latest version numbers and prints a line for each `egy_*` script that is out of date. If there is no internet, it prints nothing.
 
 ---
 
@@ -117,7 +154,7 @@ end)
 | Function | Returns |
 | --- | --- |
 | `Egy.GetPlayer(src)` | `{ source, identifier, name, job }` or `nil` |
-| `Egy.GetIdentifier(src)` | ESX identifier or citizenid |
+| `Egy.GetIdentifier(src)` | ESX identifier, citizenid or character id |
 | `Egy.GetName(src)` | Character name |
 | `Egy.GetNameByIdentifier(id)` | Character name, works offline too |
 | `Egy.GetSourceFromIdentifier(id)` | Player id if online |
@@ -126,6 +163,8 @@ end)
 | `Egy.SetDuty(src, onDuty)` | QBCore and Qbox only, `false` on ESX |
 | `Egy.GetPlayers()` | List of ids |
 | `Egy.GetPlayersWithJob(jobs, requireDuty)` | List of ids |
+| `Egy.GetGroups(src)` | Every group of the character. ox_core, ND_Core and vRP |
+| `Egy.RegisterJob(name, { label, grades })` | Adds the job if it doesn't exist |
 
 `jobs` can be `'police'`, `{ 'police', 'sheriff' }` or `{ police = 2 }`, where the number is the lowest grade allowed.
 
@@ -161,11 +200,21 @@ Don't call `GetMoney` and then remove. `RemoveMoney` checks the balance itself, 
 
 | Function | Notes |
 | --- | --- |
-| `Egy.GetVehicleOwner(plate)` | Identifier or citizenid |
+| `Egy.GetVehicleOwner(plate)` | Same id as `Egy.GetIdentifier` |
 | `Egy.IsVehicleOwner(src, plate)` | |
 | `Egy.GetVehicleByPlate(plate)` | The spawned vehicle, or `nil` |
 | `Egy.GiveKeys(src, plate, vehicle)`, `Egy.RemoveKeys(src, plate, vehicle)` | |
 | `Egy.HasKeys(src, plate, vehicle)` | Only qbx_vehiclekeys can answer. `nil` on the others |
+
+**Voice**
+
+| Function | Notes |
+| --- | --- |
+| `Egy.RemoveFromRadio(src, channel)` | |
+| `Egy.StartCall(id, a, b)`, `Egy.EndCall(id, a, b)` | Call between two players |
+| `Egy.GetVoice()` | `'pma-voice'`, `'saltychat'` or `nil` |
+
+saltychat lets any client join any channel by name. If your script has private channels, listen for `SaltyChat_SetRadioChannel` on the server and remove players who shouldn't be there.
 
 **Checks and logs**
 
@@ -205,7 +254,27 @@ Egy.ShowTextUI('Open the garage', { key = 'E' })
 Egy.HideTextUI()
 ```
 
-Types are `success`, `danger`, `warning` and `info`. `Progress` and `Confirm` wait for the player and return `true` or `false`.
+Types are `success`, `danger`, `warning` and `info`. `Progress` and `Confirm` wait for the player and return `true` or `false`. `Progress` also takes `prop = { model, bone, pos, rot }`, or a list of up to 3.
+
+Menus and forms:
+
+```lua
+local index, option = Egy.Context({
+    title = 'Garage',
+    options = {
+        { title = 'Take a car', icon = 'car', onSelect = function() end },
+        { title = 'Closed', disabled = true },
+    },
+})
+
+local v = Egy.Input('Fine', {
+    { type = 'number', label = 'Amount', min = 1, max = 5000, required = true },
+    { type = 'select', label = 'Reason', options = { { value = 'speed', label = 'Speeding' }, { value = 'park', label = 'Parking' } } },
+})
+if v then TriggerServerEvent('my_mdt:fine', target, v[1], v[2]) end
+```
+
+Both return `nil` if the player closes them. Input types are `text`, `number`, `textarea`, `select`, `checkbox` and `password`. The values still need a check on the server.
 
 **Target**
 
@@ -247,7 +316,7 @@ Use these to show or hide things. Check the job again on the server before you g
 
 **Radio**
 
-`Egy.SetRadioChannel(channel)` (`0` turns it off), `Egy.GetRadioChannel()`, `Egy.SetRadioVolume(volume)` from `0.0` to `1.0`
+`Egy.SetRadioChannel(channel)` (`0` turns it off), `Egy.GetRadioChannel()`, `Egy.SetRadioVolume(volume)` from `0.0` to `1.0`. Works with pma-voice and saltychat
 
 ### Translations
 

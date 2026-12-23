@@ -1,5 +1,5 @@
 -- egy_lib client runtime: owns the single NUI page and exposes the UI exports
--- that Egy.Notify / Egy.Progress / Egy.Confirm / Egy.ShowTextUI call.
+-- that Egy.Notify / Egy.Progress / Egy.Confirm / Egy.Context / Egy.Input / Egy.ShowTextUI call.
 
 local function send(action, data)
     SendNUIMessage({ action = action, data = data })
@@ -41,6 +41,17 @@ end
 exports('Notify', Notify)
 RegisterNetEvent('egy_lib:notify', Notify)
 
+-- Framework notifications in the egy_lib style (README: "Framework notifications").
+--   ESX:   the esx_notify bridge that ships with egy_lib calls ESXNotify, no edits needed
+--   QB:    QBCore.Functions.Notify -> exports.egy_lib:QBNotify(text, texttype, length, icon)
+--   Qbox:  client Notify -> exports.egy_lib:QbxNotify(...), server Notify -> TriggerClientEvent('egy_lib:qbxNotify', ...)
+local function forward(data) if data then Notify(data) end end
+exports('ESXNotify', function(nType, length, message, title) forward(EgyNotifyCompat.esx(nType, length, message, title)) end)
+exports('QBNotify', function(text, nType, length) forward(EgyNotifyCompat.qb(text, nType, length)) end)
+local function qbx(text, nType, duration, subTitle) forward(EgyNotifyCompat.qbx(text, nType, duration, subTitle)) end
+exports('QbxNotify', qbx)
+RegisterNetEvent('egy_lib:qbxNotify', qbx)
+
 -- ── Progress ─────────────────────────────────────────────────────────────────
 local progress
 
@@ -53,6 +64,60 @@ local function loadDict(dict)
         Wait(10)
     end
     return true
+end
+
+local function loadModel(model)
+    if not IsModelInCdimage(model) then return false end
+    if HasModelLoaded(model) then return true end
+    RequestModel(model)
+    local timeout = GetGameTimer() + 3000
+    while not HasModelLoaded(model) do
+        if GetGameTimer() > timeout then return false end
+        Wait(10)
+    end
+    return true
+end
+
+local function xyz(v, dx, dy, dz)
+    if type(v) == 'vector3' or type(v) == 'table' then
+        return tonumber(v.x or v[1]) or dx, tonumber(v.y or v[2]) or dy, tonumber(v.z or v[3]) or dz
+    end
+    return dx, dy, dz
+end
+
+local liveProps = {}   -- every prop a progress bar holds right now (cleanup if egy_lib stops)
+
+--- prop = { model, bone, pos, rot } or a list of them (max 3). Networked, so others see it.
+local function spawnProps(ped, prop)
+    local out = {}
+    if type(prop) ~= 'table' then return out end
+    local list = prop.model and { prop } or prop
+    for i, p in ipairs(list) do
+        if i > 3 then break end
+        local model = type(p.model) == 'string' and joaat(p.model) or tonumber(p.model)
+        if model and loadModel(model) then
+            local c = GetEntityCoords(ped)
+            local obj = CreateObject(model, c.x, c.y, c.z + 0.2, true, true, false)
+            local px, py, pz = xyz(p.pos, 0.0, 0.0, 0.0)
+            local rx, ry, rz = xyz(p.rot, 0.0, 0.0, 0.0)
+            AttachEntityToEntity(obj, ped, GetPedBoneIndex(ped, tonumber(p.bone) or 60309), px, py, pz, rx, ry, rz,
+                true, true, false, true, tonumber(p.rotOrder) or 0, true)
+            SetModelAsNoLongerNeeded(model)
+            out[#out + 1] = obj
+            liveProps[obj] = true
+        end
+    end
+    return out
+end
+
+local function removeProps(list)
+    for _, obj in ipairs(list) do
+        if DoesEntityExist(obj) then
+            DetachEntity(obj, true, false)
+            DeleteEntity(obj)
+        end
+        liveProps[obj] = nil
+    end
 end
 
 local function disableControls(d)
@@ -89,6 +154,7 @@ local function Progress(data)
     elseif anim and anim.scenario then
         TaskStartScenarioInPlace(ped, anim.scenario, 0, true)
     end
+    local props = spawnProps(ped, data.prop)
 
     send('progress', { label = data.label or '', duration = duration, canCancel = data.canCancel == true, key = 'X' })
 
@@ -107,6 +173,7 @@ local function Progress(data)
     elseif anim and anim.scenario then
         ClearPedTasks(ped)
     end
+    removeProps(props)
 
     local ok = not progress.cancelled
     send('progressEnd', { cancelled = not ok })
@@ -117,32 +184,65 @@ exports('Progress', Progress)
 exports('CancelProgress', function() if progress then progress.cancelled = true end end)
 exports('IsProgressActive', function() return progress ~= nil end)
 
--- ── Confirm ──────────────────────────────────────────────────────────────────
-local confirmPromise
+-- ── Modals: Confirm / Context / Input ───────────────────────────────────────
+-- One at a time. Each call blocks the calling script until the player answers.
+local modal   -- { kind, promise, owner }
 
---- Blocking. Returns true for the confirm button, false for cancel / ESC.
-local function Confirm(data)
-    if confirmPromise then return false end
-    confirmPromise = promise.new()
+local function openModal(kind, payload)
+    if modal then return nil end
+    modal = { kind = kind, promise = promise.new(), owner = GetInvokingResource() }
     SetNuiFocus(true, true)
-    send('confirm', {
-        title = data and data.title or '',
-        message = data and data.message or nil,
-        confirm = data and data.confirm or nil,
-        cancel = data and data.cancel or nil,
-        danger = data and data.danger == true,
-    })
-    local result = Citizen.Await(confirmPromise)
-    confirmPromise = nil
+    send(kind, payload)
+    local result = Citizen.Await(modal.promise)
+    modal = nil
     SetNuiFocus(false, false)
-    return result == true
+    return result
+end
+
+local function closeModal(value)
+    if not modal then return end
+    local p = modal.promise
+    send('modalClose')
+    p:resolve(value)
+end
+
+RegisterNUICallback('modal', function(data, cb)
+    cb(1)
+    if modal and type(data) == 'table' and data.kind == modal.kind then modal.promise:resolve({ value = data.value }) end
+end)
+
+--- Returns true for the confirm button, false for cancel / ESC / busy.
+local function Confirm(data)
+    data = type(data) == 'table' and data or {}
+    local r = openModal('confirm', {
+        title = tostring(data.title or ''),
+        message = data.message and tostring(data.message) or nil,
+        confirm = data.confirm and tostring(data.confirm) or nil,
+        cancel = data.cancel and tostring(data.cancel) or nil,
+        danger = data.danger == true,
+    })
+    return r ~= nil and r.value == true
 end
 exports('Confirm', Confirm)
 
-RegisterNUICallback('confirm', function(data, cb)
-    cb(1)
-    if confirmPromise then confirmPromise:resolve(data and data.value == true) end
+--- menu: see EgyDialogs.context. Returns the picked option index, 0 for "back", nil when closed.
+exports('Context', function(menu)
+    local clean = EgyDialogs.context(menu)
+    if not clean then return nil end
+    local r = openModal('context', clean)
+    return r and EgyDialogs.pick(clean, r.value) or nil
 end)
+
+--- spec: see EgyDialogs.input. Returns { [fieldIndex] = value } or nil when cancelled.
+exports('Input', function(spec)
+    local clean = EgyDialogs.input(spec)
+    if not clean then return nil end
+    local r = openModal('input', clean)
+    return r and EgyDialogs.result(clean, r.value) or nil
+end)
+
+exports('IsModalOpen', function() return modal ~= nil end)
+exports('CloseModal', function() closeModal(nil) end)
 
 -- ── TextUI ───────────────────────────────────────────────────────────────────
 local textOwner
@@ -163,7 +263,11 @@ AddEventHandler('onResourceStop', function(resource)
         textOwner = nil
         send('textuiHide')
     end
-    if resource == GetCurrentResourceName() and confirmPromise then
+    if modal and modal.owner == resource then closeModal(nil) end
+    if resource == GetCurrentResourceName() and modal then
         SetNuiFocus(false, false)
+    end
+    if resource == GetCurrentResourceName() then
+        for obj in pairs(liveProps) do if DoesEntityExist(obj) then DeleteEntity(obj) end end
     end
 end)

@@ -1,10 +1,15 @@
+-- Egypt Studio Library v0.3.0 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt
+-- This file is yours to edit.
+
 -- egy_lib settings. Most can also be set from server.cfg with convars
 -- (setr = also visible to clients):
 --   setr egy:locale    "ar"        -- UI language + RTL: "ar" or "en"
 --   setr egy:accent    "#f5b83d"   -- accent colour for every egy script
---   setr egy:framework "auto"      -- auto | esx | qb | qbox | standalone
+--   setr egy:framework "auto"      -- auto | esx | qb | qbox | ox | nd | vrp | standalone
 --   setr egy:inventory "auto"      -- auto | ox | qs | qb | core
+--   setr egy:voice     "auto"      -- auto | pma-voice | saltychat
 --   set  egy:webhook   "https://discord.com/api/webhooks/..."            -- default log webhook (server only)
+--   set  egy:versioncheck "false"  -- turn off the update check (one request at start, server only)
 --   set  egy:webhook:security "https://discord.com/api/webhooks/..."     -- per category (server only)
 
 EgyConfig = {}

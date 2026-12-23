@@ -1,11 +1,14 @@
 <!DOCTYPE html>
+<!-- Egypt Studio Library v0.3.0 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt -->
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>egy_lib</title>
   <!-- kit files are copied from packages/ui-kit by tools/sync-kit.mjs: never edit them here -->
+  <link rel="stylesheet" href="./kit/fonts.css">
   <link rel="stylesheet" href="./kit/tokens.css">
   <link rel="stylesheet" href="./kit/egy.css">
+  <link rel="stylesheet" href="./kit/egy-ext.css">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -13,6 +16,7 @@
   <div id="toasts" class="egy-toasts egy-layer" data-pos="top-end" aria-live="polite"></div>
   <div id="progress" class="egy-layer egy-progress-wrap" hidden></div>
   <div id="textui" class="egy-layer egy-textui" data-pos="bottom-center" hidden></div>
+  <div id="context" class="egy-menu-layer" hidden></div>
   <div id="dialog" class="egy-dialog-layer" hidden></div>
   <div id="dev" hidden></div>
   <script src="./app.js"></script>

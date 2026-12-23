@@ -4,8 +4,8 @@ lua54 'yes'
 
 name 'egy_lib'
 author 'Egypt Studio'
-description 'Egypt Studio shared library: framework bridge (ESX / QBCore / Qbox) + UI (Notify, Progress, Confirm, TextUI) + security helpers'
-version '0.1.0'
+description 'Egypt Studio shared library: framework bridge (ESX / QBCore / Qbox / ox_core / ND_Core / vRP 2) + UI (Notify, Progress, Confirm, Context, Input, TextUI) + security helpers'
+version '0.3.0'
 
 dependencies {
     'ox_lib',
@@ -13,11 +13,17 @@ dependencies {
 }
 
 -- egy_lib's own runtime (the single NUI page + log queue)
-shared_script 'config.lua'
+shared_scripts {
+    'config.lua',
+    'resource/shared/dialogs.lua',
+    'resource/shared/notifycompat.lua',
+}
 client_script 'resource/client/main.lua'
 server_scripts {
     'init.lua',                   -- egy_lib uses its own bridge for the startup report
     'resource/server/main.lua',
+    'resource/shared/version.lua',
+    'resource/server/version.lua',   -- update check (egy:versioncheck)
 }
 
 ui_page 'web/index.html'
@@ -31,5 +37,6 @@ files {
     'web/app.js',
     'web/style.css',
     'web/kit/*.css',
+    'web/kit/fonts/*.woff2',
     'locales/*.json',
 }
