@@ -62,6 +62,19 @@ exports('egyRemoveMoney', function(src, account, amount)
     return false
 end)
 
+-- hair and makeup are part of the customization vRP reads from the ped every few seconds.
+-- Read it now, so leaving right after paying keeps the new look.
+exports('egySaveLook', function(src)
+    local user = userOf(src)
+    local state = user and vRP.EXT.PlayerState
+    if not state then return false end
+    Citizen.CreateThread(function()
+        local cid, custom = user.cid, state.remote.getCustomization(user.source)
+        if custom and user.cid == cid and user.cdata.state then user.cdata.state.customization = custom end
+    end)
+    return true
+end)
+
 exports('egyRegisterJob', function(name, label)
     local groups = vRP.EXT.Group.cfg.groups
     if groups[name] then return false end

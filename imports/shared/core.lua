@@ -51,6 +51,13 @@ Egy.accounts = ({
     vrp  = { cash = 'cash',  bank = 'bank' },   -- wallet / bank
 })[Egy.framework] or {}
 
+--- the clothing script that stores the look, or nil
+function Egy.DetectClothing()
+    local forced = GetConvar('egy:clothing', 'auto')
+    if forced ~= 'auto' then return forced end
+    return U.firstStarted({ 'illenium-appearance', 'fivem-appearance', 'qb-clothing', 'skinchanger' })
+end
+
 if Egy.framework == 'standalone' and Egy.context == 'server' then
     U.warn('no framework found (es_extended / qb-core / qbx_core / ox_core / ND_Core / vrp). Player, money and job functions will return defaults.')
 end

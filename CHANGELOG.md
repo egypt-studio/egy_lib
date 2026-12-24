@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- `Egy.SaveLook` stores a haircut or makeup change on all six frameworks. Newer versions of esx_skin and illenium-appearance ignored hair when it came from another script.
+- `Egy.LookSupport` tells you what your clothing script can store.
+- vRP keeps haircuts and makeup after a relog. Restart the server after updating, vRP doesn't reload its scripts on its own.
+
 ## 0.3.0
 
 - Works on ox_core, ND_Core and vRP 2. Items on vRP aren't supported yet.

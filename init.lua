@@ -33,7 +33,7 @@ Egy = {
 -- Order matters: shared first, then the side-specific modules.
 local modules = {
     shared = { 'utils', 'core', 'locale', 'compat' },
-    server = { 'player', 'money', 'inventory', 'vehicles', 'society', 'keys', 'security', 'ui', 'voice' },
+    server = { 'player', 'money', 'inventory', 'vehicles', 'society', 'keys', 'security', 'ui', 'voice', 'appearance' },
     client = { 'player', 'ui', 'target', 'clothing', 'voice' },
 }
 

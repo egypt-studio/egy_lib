@@ -27,7 +27,7 @@ ensure egy_emotes       # our scripts go after egy_lib
 When the server starts you should see a line like this in the console:
 
 ```
-[egy_lib 0.3.0] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
+[egy_lib 0.3.1] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
 ```
 
 If the framework says `standalone`, it didn't find yours. Most of the time that means egy_lib starts too early.
@@ -313,6 +313,11 @@ Use these to show or hide things. Check the job again on the server before you g
 | `Egy.SaveAppearance()` | Saves what the player is wearing now |
 | `Egy.ApplyOutfit({ components = { [11] = { 55, 0 } }, props = { [0] = { 46, 0 } } })` | Works with any clothing script. Doesn't save |
 | `Egy.SetHair(style, color, highlight)` | Doesn't save |
+| `Egy.SaveLook(source, look)` (server) | Stores hair and makeup only. Returns `'saved'`, `'client'` or `false` (not stored). Clothes are never touched |
+| `Egy.SaveLook(look, mode)` (client) | Call it after the server one. `mode` is what the server returned |
+| `Egy.LookSupport()` | `{ opacity, highlight, makeupPalette }`, what the clothing script can store |
+
+`look` is `{ hair = { style, texture }, hairColor = { color, highlight }, overlays = { [1] = { index, opacity, color } } }`. Overlays are 1 beard, 2 eyebrows, 4 makeup, 5 blush and 8 lipstick. `index = -1` means none.
 
 **Radio**
 
