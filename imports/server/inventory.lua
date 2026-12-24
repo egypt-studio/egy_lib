@@ -1,9 +1,10 @@
--- Inventory (server). Adapters: ox_inventory | qs-inventory | qb-inventory (& forks) | core (ESX / QB player functions)
+-- Inventory (server). Adapters: ox_inventory | qs-inventory | qb-inventory (& forks) | core (ESX / QB player functions, vRP)
 --   Egy.GetItemCount(src, item)                     -> number
 --   Egy.HasItem(src, item, count)                   -> boolean
 --   Egy.CanCarry(src, item, count)                  -> boolean
 --   Egy.AddItem(src, item, count, metadata)         -> boolean
 --   Egy.RemoveItem(src, item, count, metadata)      -> boolean (false when the player has less)
+--   Egy.ItemExists(item)                            -> boolean (true when the inventory can't tell)
 --   Egy.RegisterUsable(item, function(src, itemData) end)
 --   Egy.GetItemLabel(item)  /  Egy.GetItemImage(item)  (nui:// url or nil)
 local U = Egy.utils
@@ -20,6 +21,7 @@ function Egy.GetItemCount(src, item)
     elseif inv == 'qs' then
         return exports['qs-inventory']:GetItemTotalAmount(src, item) or 0
     end
+    if fw == 'vrp' then return exports.vrp:egyItemCount(src, item) end
     if fw == 'esx' then
         local p = Egy.GetRawPlayer(src)
         local it = p and p.getInventoryItem(item)
@@ -53,6 +55,7 @@ function Egy.CanCarry(src, item, count)
         if ok and res ~= nil then return res == true end
         return true
     end
+    if fw == 'vrp' then return exports.vrp:egyGiveItem(src, item, count, true) end
     if fw == 'esx' then
         local p = Egy.GetRawPlayer(src)
         if p and p.canCarryItem then return p.canCarryItem(item, count) == true end
@@ -68,6 +71,7 @@ function Egy.AddItem(src, item, count, metadata)
     elseif inv == 'qs' then
         return exports['qs-inventory']:AddItem(src, item, count, nil, metadata) == true
     end
+    if fw == 'vrp' then return exports.vrp:egyGiveItem(src, item, count) end
     if fw == 'esx' then
         local p = Egy.GetRawPlayer(src)
         if not p then return false end
@@ -94,6 +98,7 @@ function Egy.RemoveItem(src, item, count, metadata)
     elseif inv == 'qs' then
         return exports['qs-inventory']:RemoveItem(src, item, count) == true
     end
+    if fw == 'vrp' then return exports.vrp:egyTakeItem(src, item, count) end
     if fw == 'esx' then
         local p = Egy.GetRawPlayer(src)
         if not p then return false end
@@ -131,6 +136,7 @@ function Egy.GetItemLabel(item)
         local data = exports.ox_inventory:Items(item)
         label = data and data.label
     end
+    if not label and fw == 'vrp' then label = exports.vrp:egyItemLabel(item) end
     if not label then
         local c = Egy.getCore()
         if fw == 'esx' and c then
@@ -142,6 +148,21 @@ function Egy.GetItemLabel(item)
     label = label or (item:gsub('_', ' '):gsub('^%l', string.upper))
     labelCache[item] = label
     return label
+end
+
+--- Is the item set up in the inventory? Weapons count too.
+function Egy.ItemExists(item)
+    local c = Egy.getCore()
+    if Egy.IsWeapon(item) then
+        if inv == 'ox' then return exports.ox_inventory:Items(item:upper()) ~= nil end
+        if fw == 'qb' and c then return c.Shared.Items[item:lower()] ~= nil end
+        return true
+    end
+    if inv == 'ox' then return exports.ox_inventory:Items(item) ~= nil end
+    if fw == 'vrp' then return exports.vrp:egyItemLabel(item) ~= nil end
+    if fw == 'qb' and c then return c.Shared.Items[item] ~= nil end
+    if fw == 'esx' and inv == 'core' and c and type(c.Items) == 'table' then return c.Items[item] ~= nil end
+    return true
 end
 
 local imagePath = {
@@ -160,6 +181,7 @@ end
 --   Egy.GiveWeapon(src, 'WEAPON_PISTOL', ammo)   Egy.RemoveWeapon(src, name)   Egy.HasWeapon(src, name)
 local function weaponItem(name)
     if inv == 'ox' then return name:upper() end
+    if fw == 'vrp' then return 'wbody|' .. name:upper() end
     return name:lower()
 end
 local function esxLoadout() return fw == 'esx' and inv == 'core' end
@@ -169,6 +191,7 @@ function Egy.HasWeapon(src, name)
         local p = Egy.GetRawPlayer(src)
         return p ~= nil and p.hasWeapon(name:upper()) == true
     end
+    if fw == 'vrp' then return exports.vrp:egyHasWeapon(src, name:upper()) end
     return Egy.GetItemCount(src, weaponItem(name)) > 0
 end
 
@@ -177,6 +200,11 @@ function Egy.GiveWeapon(src, name, ammo)
         local p = Egy.GetRawPlayer(src)
         if not p or p.hasWeapon(name:upper()) then return false end
         p.addWeapon(name:upper(), ammo or 0)
+        return true
+    end
+    if fw == 'vrp' then
+        if not Egy.AddItem(src, weaponItem(name), 1) then return false end
+        if ammo and ammo > 0 then Egy.AddItem(src, 'wammo|' .. name:upper(), ammo) end
         return true
     end
     local meta = ammo and ammo > 0 and { ammo = ammo } or nil

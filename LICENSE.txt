@@ -1,4 +1,4 @@
-Egypt Studio Library (egy_lib) v0.3.1
+Egypt Studio Library (egy_lib) v0.3.2
 Copyright (c) 2026 Egypt Studio. All rights reserved.
 
 FREE LICENSE

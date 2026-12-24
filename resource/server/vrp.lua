@@ -75,6 +75,62 @@ exports('egySaveLook', function(src)
     return true
 end)
 
+-- vRP saves cars by model. A spawned one has the plate "P <registration>" or the custom plate
+-- saved with the car, so plate and model together tell whose it is.
+exports('egyOwnsVehicle', function(src, plate, model)
+    local user = userOf(src)
+    if not user or not plate or not vRP.EXT.Garage then return false end
+    for name in pairs(user:getVehicles() or {}) do
+        if GetHashKey(name) % 0x100000000 == model % 0x100000000 then   -- signed or unsigned
+            local reg = user.identity and user.identity.registration
+            if reg and plate == ('P ' .. reg):upper():sub(1, 8) then return true end
+            local custom = (user:getVehicleState(name) or {}).customization
+            local text = custom and custom.plate_txt
+            return text ~= nil and plate == tostring(text):match('^%s*(.-)%s*$'):upper()
+        end
+    end
+    return false
+end)
+
+-- items. Weapons are "wbody|WEAPON_X" and "wammo|WEAPON_X" in vRP.
+exports('egyItemLabel', function(item)
+    local def = vRP.EXT.Inventory and vRP.EXT.Inventory:computeItem(item)
+    return def and def.name or nil
+end)
+
+exports('egyItemCount', function(src, item)
+    local user = userOf(src)
+    return user and user:getItemAmount(item) or 0
+end)
+
+exports('egyGiveItem', function(src, item, count, dry)
+    local user = userOf(src)
+    if not user or type(count) ~= 'number' or not (count > 0) then return false end
+    return user:tryGiveItem(item, count, dry == true, true) == true
+end)
+
+exports('egyTakeItem', function(src, item, count)
+    local user = userOf(src)
+    if not user or type(count) ~= 'number' or not (count > 0) then return false end
+    return user:tryTakeItem(item, count, false, true) == true
+end)
+
+-- weapons the player has equipped (vRP reads them from the ped every few seconds)
+exports('egyHasWeapon', function(src, name)
+    local user = userOf(src)
+    if not user then return false end
+    local held = user.cdata.state and user.cdata.state.weapons or {}
+    return held[name] ~= nil or user:getItemAmount('wbody|' .. name) > 0
+end)
+
+-- health above the coma threshold ends the coma
+exports('egyRevive', function(src)
+    local user = userOf(src)
+    if not user or not vRP.EXT.Survival then return false end
+    vRP.EXT.Survival.remote._varyHealth(user.source, 200)
+    return true
+end)
+
 exports('egyRegisterJob', function(name, label)
     local groups = vRP.EXT.Group.cfg.groups
     if groups[name] then return false end

@@ -65,12 +65,35 @@ function Egy.RemoveKeys(src, plate, vehicle)
     return false
 end
 
+-- ND_Core keeps keys on the vehicle, or as an ox_inventory item (core:useInventoryForKeys)
+local function ndHasKeys(src, plate, vehicle)
+    vehicle = vehicle or Egy.GetVehicleByPlate(plate)
+    if not vehicle then return false end
+    local state = Entity(vehicle).state
+    if GetConvarInt('core:useInventoryForKeys', 1) == 1 and GetResourceState('ox_inventory') == 'started' then
+        local inv = exports.ox_inventory
+        -- without a 'keys' item in ox_inventory, ND_Core only notes the key on the vehicle
+        if inv:Items('keys') then
+            return state.id ~= nil and inv:GetSlotIdWithItem(src, 'keys', { vehId = state.id, keyEnabled = true }) ~= nil
+        end
+    end
+    local id = tonumber(Egy.GetIdentifier(src))
+    local keys = state.keys
+    return id ~= nil and type(keys) == 'table' and (keys[id] or keys[tostring(id)]) == true
+end
+
 function Egy.HasKeys(src, plate, vehicle)
     local r = keysResource()
     if r == 'qbx_vehiclekeys' then
         vehicle = vehicle or Egy.GetVehicleByPlate(plate)
         if not vehicle then return false end
         return exports.qbx_vehiclekeys:HasKeys(src, vehicle) == true
+    elseif r == 'qb-vehiclekeys' then
+        -- older versions have no server export: then we can't tell
+        local ok, has = pcall(function() return exports['qb-vehiclekeys']:HasKeys(src, Egy.NormalizePlate(plate)) end)
+        if ok then return has == true end
+    elseif r == 'ND_Core' then
+        return ndHasKeys(src, plate, vehicle)
     end
     return nil -- unknown: fall back to Egy.IsVehicleOwner
 end

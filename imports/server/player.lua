@@ -161,10 +161,23 @@ function Egy.GetSourceFromIdentifier(identifier)
     end
 end
 
---- Duty on / off. QBCore / Qbox only (the others have no standard duty): returns false there.
-function Egy.SetDuty(src, onDuty)
+--- Duty on / off. ND_Core, vRP and older ESX have none: returns false there.
+--- group: ox_core only, which group goes on duty (default: the one Egy.GetJob returns).
+function Egy.SetDuty(src, onDuty, group)
     local p = Egy.GetRawPlayer(src)
-    if not p or fw == 'esx' or multiGroup or not p.Functions or not p.Functions.SetJobDuty then return false end
+    if not p then return false end
+    if fw == 'esx' then
+        local j = (p.getJob and p.getJob()) or p.job
+        if not j or type(j.onDuty) ~= 'boolean' or j.name == 'unemployed' then return false end
+        p.setJob(j.name, j.grade, onDuty == true)
+        return true
+    elseif fw == 'ox' then
+        group = group or Egy.GetJob(src).name
+        if not Egy.GetGroups(src)[group] then return false end
+        -- on duty = the active group
+        return exports.ox_core:CallPlayer(tonumber(src), 'setActiveGroup', onDuty and group or nil) == true
+    end
+    if multiGroup or not p.Functions or not p.Functions.SetJobDuty then return false end
     p.Functions.SetJobDuty(onDuty == true)
     TriggerClientEvent('QBCore:Client:SetDuty', src, onDuty == true)
     return true

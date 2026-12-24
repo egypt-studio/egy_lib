@@ -1,6 +1,7 @@
 -- Owned vehicles (server). Needs oxmysql (an egy_lib dependency).
 --   Egy.GetVehicleOwner(plate)        -> identifier / citizenid or nil
---   Egy.IsVehicleOwner(src, plate)    -> boolean
+--   Egy.IsVehicleOwner(src, plate, vehicle)  -> boolean (vehicle = server entity, needed on vRP)
+--   Egy.SetVehicleLocked(vehicle, locked)    -> locks the doors and tells the framework's own lock system
 --   Egy.GetVehicleByPlate(plate)      -> server vehicle entity near nobody in particular, or nil (OneSync)
 local U = Egy.utils
 local fw = Egy.framework
@@ -33,7 +34,13 @@ function Egy.GetVehicleOwner(plate)
     return owner and tostring(owner) or nil     -- ox / ND: numeric character id, same form as Egy.GetIdentifier
 end
 
-function Egy.IsVehicleOwner(src, plate)
+function Egy.IsVehicleOwner(src, plate, vehicle)
+    if fw == 'vrp' then
+        -- vRP saves cars by model, not by plate
+        vehicle = vehicle or Egy.GetVehicleByPlate(plate)
+        if not vehicle then return false end
+        return exports.vrp:egyOwnsVehicle(src, Egy.NormalizePlate(GetVehicleNumberPlateText(vehicle)), GetEntityModel(vehicle)) == true
+    end
     local id = Egy.GetIdentifier(src)
     return id ~= nil and Egy.GetVehicleOwner(plate) == id
 end
@@ -44,4 +51,18 @@ function Egy.GetVehicleByPlate(plate)
     for _, veh in ipairs(GetAllVehicles()) do
         if Egy.NormalizePlate(GetVehicleNumberPlateText(veh)) == plate then return veh end
     end
+end
+
+--- The framework scripts keep their own copy of the lock: update it too, or their next key press is lost.
+function Egy.SetVehicleLocked(vehicle, locked)
+    if not vehicle or not DoesEntityExist(vehicle) then return false end
+    locked = locked == true
+    SetVehicleDoorsLocked(vehicle, locked and 2 or 1)
+    local state = Entity(vehicle).state
+    if fw == 'nd' then
+        state:set('locked', locked, true)
+    elseif GetResourceState('qbx_vehiclekeys') == 'started' then
+        state:set('doorslockstate', locked and 2 or 1, true)
+    end
+    return true
 end

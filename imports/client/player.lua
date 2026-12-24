@@ -2,6 +2,7 @@
 --   Egy.IsLoaded()            -> boolean
 --   Egy.GetJob()              -> { name, label, grade, gradeName, isBoss, onDuty }
 --   Egy.HasJob(jobs, minGrade, requireDuty)
+--   Egy.IsDown()              dead or waiting for a medic, the way each framework marks it
 --   Egy.OnJobChange(function(job) end)
 --   Egy.OnPlayerLoaded(function() end)   /  Egy.OnPlayerUnload(function() end)
 local U = Egy.utils
@@ -153,6 +154,23 @@ function Egy.HasJob(jobs, minGrade, requireDuty)
     if need == nil or job.grade < need then return false end
     if requireDuty and not job.onDuty then return false end
     return true
+end
+
+function Egy.IsDown()
+    local ped = PlayerPedId()
+    if IsEntityDead(ped) then return true end
+    if fw == 'esx' then
+        local data = Egy.getCore().GetPlayerData()
+        return data ~= nil and data.dead == true
+    elseif fw == 'qb' then
+        local meta = (Egy.getCore().Functions.GetPlayerData() or {}).metadata or {}
+        return meta.isdead == true or meta.inlaststand == true
+    elseif fw == 'vrp' then
+        return GetEntityHealth(ped) <= 120      -- vRP's coma_threshold
+    end
+    -- qbx_medical and ox_core: true or false. ND_Ambulance: 'knocked' or 'eliminated'
+    local state = LocalPlayer.state.isDead
+    return state ~= nil and state ~= false
 end
 
 function Egy.OnJobChange(cb) jobListeners[#jobListeners + 1] = cb end

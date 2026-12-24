@@ -27,7 +27,7 @@ ensure egy_emotes       # our scripts go after egy_lib
 When the server starts you should see a line like this in the console:
 
 ```
-[egy_lib 0.3.1] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
+[egy_lib 0.3.2] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
 ```
 
 If the framework says `standalone`, it didn't find yours. Most of the time that means egy_lib starts too early.
@@ -73,7 +73,7 @@ It finds your other resources by itself. If it picks the wrong one, set it yours
 | Clothing | illenium-appearance, fivem-appearance, qb-clothing, skinchanger |
 | Radio and calls | pma-voice, saltychat |
 
-On ox_core and ND_Core, items go through ox_inventory. Items on vRP aren't supported yet.
+On ox_core and ND_Core, items go through ox_inventory. vRP uses its own inventory.
 
 Players, jobs and money have automated tests. Clothing and the QB banking scripts don't yet, and key scripts like to change their exports between versions. If one doesn't work for you, tell us which version you're on.
 
@@ -160,7 +160,8 @@ end)
 | `Egy.GetSourceFromIdentifier(id)` | Player id if online |
 | `Egy.GetJob(src)` | `{ name, label, grade, gradeName, gradeLabel, isBoss, onDuty }` |
 | `Egy.HasJob(src, jobs, minGrade, requireDuty)` | `true` / `false` |
-| `Egy.SetDuty(src, onDuty)` | QBCore and Qbox only, `false` on ESX |
+| `Egy.SetDuty(src, onDuty)` | ESX (with duty), QBCore, Qbox and ox_core. `false` on the others |
+| `Egy.Revive(src)` | Revives through your ambulance script. `false` if nothing handled it, always on ox_core |
 | `Egy.GetPlayers()` | List of ids |
 | `Egy.GetPlayersWithJob(jobs, requireDuty)` | List of ids |
 | `Egy.GetGroups(src)` | Every group of the character. ox_core, ND_Core and vRP |
@@ -191,6 +192,7 @@ Don't call `GetMoney` and then remove. `RemoveMoney` checks the balance itself, 
 | `Egy.CanCarry(src, item, count)` | |
 | `Egy.AddItem(src, item, count, metadata)` | |
 | `Egy.RemoveItem(src, item, count, metadata)` | `false` if they have less than that |
+| `Egy.ItemExists(item)` | Is it set up in the inventory? |
 | `Egy.RegisterUsable(item, function(src, itemData) end)` | |
 | `Egy.GetItemLabel(item)`, `Egy.GetItemImage(item)` | |
 | `Egy.HasWeapon(src, name)` | |
@@ -201,10 +203,11 @@ Don't call `GetMoney` and then remove. `RemoveMoney` checks the balance itself, 
 | Function | Notes |
 | --- | --- |
 | `Egy.GetVehicleOwner(plate)` | Same id as `Egy.GetIdentifier` |
-| `Egy.IsVehicleOwner(src, plate)` | |
+| `Egy.IsVehicleOwner(src, plate, vehicle)` | Pass the server entity too, vRP needs it |
+| `Egy.SetVehicleLocked(vehicle, locked)` | Also updates the lock state of qbx_vehiclekeys and ND_Core |
 | `Egy.GetVehicleByPlate(plate)` | The spawned vehicle, or `nil` |
 | `Egy.GiveKeys(src, plate, vehicle)`, `Egy.RemoveKeys(src, plate, vehicle)` | |
-| `Egy.HasKeys(src, plate, vehicle)` | Only qbx_vehiclekeys can answer. `nil` on the others |
+| `Egy.HasKeys(src, plate, vehicle)` | qbx_vehiclekeys, qb-vehiclekeys and ND_Core. `nil` on the others |
 
 **Voice**
 

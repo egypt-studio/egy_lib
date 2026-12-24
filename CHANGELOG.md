@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2
+
+- `Egy.HasKeys` also works with qb-vehiclekeys and ND_Core.
+- `Egy.IsVehicleOwner` works on vRP 2. Pass the vehicle as the third argument there. Restart the server after updating.
+- Items and weapons work on vRP 2, with its own inventory.
+- `Egy.SetDuty` works on ox_core, and on ESX versions that have duty.
+- New: `Egy.Revive`, `Egy.ItemExists`, and `Egy.IsDown` on the client.
+- New: `Egy.SetVehicleLocked` locks a vehicle and keeps the lock script of your framework in step.
+
 ## 0.3.1
 
 - `Egy.SaveLook` stores a haircut or makeup change on all six frameworks. Newer versions of esx_skin and illenium-appearance ignored hair when it came from another script.
