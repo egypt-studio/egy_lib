@@ -1,4 +1,4 @@
-/*! Egypt Studio Library v0.3.2 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt */
+/*! Egypt Studio Library v0.3.3 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt */
 // egy_lib NUI: toasts, progress, confirm / context menu / input dialogs, text UI.
 // Everything is built with textContent (never innerHTML with data) so nothing a
 // player types can inject HTML.

@@ -123,6 +123,18 @@ exports('egyHasWeapon', function(src, name)
     return held[name] ~= nil or user:getItemAmount('wbody|' .. name) > 0
 end)
 
+-- an unequipped weapon is an item, an equipped one is only on the ped. Its ammo goes with it.
+exports('egyTakeWeapon', function(src, name)
+    local user = userOf(src)
+    if not user then return false end
+    if user:tryTakeItem('wbody|' .. name, 1, false, true) then return true end
+    local held = vRP.EXT.PlayerState and vRP.EXT.PlayerState.remote.getWeapons(user.source)
+    if not held or not held[name] then return false end
+    RemoveWeaponFromPed(GetPlayerPed(user.source), GetHashKey(name))
+    if user.cdata and user.cdata.state and user.cdata.state.weapons then user.cdata.state.weapons[name] = nil end
+    return true
+end)
+
 -- health above the coma threshold ends the coma
 exports('egyRevive', function(src)
     local user = userOf(src)

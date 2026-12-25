@@ -27,7 +27,7 @@ ensure egy_emotes       # our scripts go after egy_lib
 When the server starts you should see a line like this in the console:
 
 ```
-[egy_lib 0.3.2] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
+[egy_lib 0.3.3] framework: esx · inventory: ox · banking: esx_addonaccount · keys: none · OneSync: on
 ```
 
 If the framework says `standalone`, it didn't find yours. Most of the time that means egy_lib starts too early.

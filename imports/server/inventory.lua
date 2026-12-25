@@ -218,6 +218,7 @@ function Egy.RemoveWeapon(src, name)
         p.removeWeapon(name:upper())
         return true
     end
+    if fw == 'vrp' then return exports.vrp:egyTakeWeapon(src, name:upper()) == true end
     return Egy.RemoveItem(src, weaponItem(name), 1)
 end
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- `Egy.RemoveWeapon` also takes a weapon the player has equipped on vRP 2. Restart the server after updating.
+
 ## 0.3.2
 
 - `Egy.HasKeys` also works with qb-vehiclekeys and ND_Core.
