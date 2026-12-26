@@ -123,6 +123,13 @@ function Egy.RegisterUsable(item, cb)
         Egy.getCore().Functions.CreateUseableItem(item, function(source, itemData) cb(source, itemData) end)
     elseif fw == 'qbox' then
         exports.qbx_core:CreateUseableItem(item, function(source, itemData) cb(source, itemData) end)
+    elseif fw == 'vrp' then
+        exports.vrp:egyRegisterUsable(item, function(source) cb(source, { name = item }) end)
+    elseif inv == 'ox' then
+        -- ox_core and ND_Core have no usable items of their own
+        AddEventHandler('ox_inventory:usedItem', function(source, name, slot, metadata)
+            if name == item then cb(source, { name = name, slot = slot, metadata = metadata or nil }) end
+        end)
     else
         U.warn('RegisterUsable(%s): no framework', item)
     end

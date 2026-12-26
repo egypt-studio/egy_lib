@@ -103,6 +103,34 @@ exports('egyItemCount', function(src, item)
     return user and user:getItemAmount(item) or 0
 end)
 
+-- a "Use" option in the item's inventory menu. Creates the item if cfg/items.lua doesn't have it.
+local usable = {}
+exports('egyRegisterUsable', function(item, cb)
+    local inv = vRP.EXT.Inventory
+    if not inv then return false end
+    local known = usable[item] ~= nil
+    usable[item] = cb                       -- a restarted script replaces its callback
+    if known then return true end
+    local old = inv.items[item]
+    local build = old and old.menu_builder
+    local function menu(args, m)
+        if build then build(args, m) end
+        m:addOption('Use', function(open)
+            local user = open.user
+            if user:getItemAmount(item) < 1 then return end
+            user:closeMenus()
+            pcall(usable[item], user.source)   -- the script may have stopped since
+        end)
+    end
+    if old then
+        old.menu_builder = menu
+        inv.computed_items[item] = nil
+    else
+        inv:defineItem(item, (item:gsub('_', ' '):gsub('^%l', string.upper)), '', menu, 1)
+    end
+    return true
+end)
+
 exports('egyGiveItem', function(src, item, count, dry)
     local user = userOf(src)
     if not user or type(count) ~= 'number' or not (count > 0) then return false end

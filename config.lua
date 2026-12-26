@@ -1,4 +1,4 @@
--- Egypt Studio Library v0.3.3 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt
+-- Egypt Studio Library v0.3.4 - (c) 2026 Egypt Studio. All rights reserved. See LICENSE.txt
 -- This file is yours to edit.
 
 -- egy_lib settings. Most can also be set from server.cfg with convars

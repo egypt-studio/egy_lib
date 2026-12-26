@@ -82,6 +82,14 @@ end
 
 -- ── fallback: ox_lib point + TextUI + E ─────────────────────────────────────
 local fallbackPoints = {}
+local active      -- the point that has the prompt; when two are in reach, the closest one gets it
+local usedAt = -1000   -- one press of E is for one point only
+
+local function release(point)
+    if active ~= point then return end
+    active = nil
+    Egy.HideTextUI()
+end
 
 local function fallbackZone(id, data)
     if not lib or not lib.points then
@@ -102,24 +110,22 @@ local function fallbackZone(id, data)
                 break
             end
         end
-        if opt then
-            if shown ~= opt then
-                Egy.ShowTextUI(opt.label, { key = 'E' })
-                shown = opt
-            end
-            if IsControlJustReleased(0, 38) then
-                Egy.HideTextUI()
-                shown = nil
-                opt.onSelect({ coords = data.coords, distance = self.currentDistance })
-            end
-        elseif shown then
-            Egy.HideTextUI()
-            shown = nil
+        if not opt then return release(self) end
+        if active ~= self then
+            if active and active.currentDistance <= self.currentDistance then return end
+            active, shown = self, nil
+        end
+        if shown ~= opt then
+            Egy.ShowTextUI(opt.label, { key = 'E' })
+            shown = opt
+        end
+        if IsControlJustReleased(0, 38) and GetGameTimer() - usedAt > 200 then
+            usedAt = GetGameTimer()
+            release(self)
+            opt.onSelect({ coords = data.coords, distance = self.currentDistance })
         end
     end
-    function point:onExit()
-        if shown then Egy.HideTextUI() shown = nil end
-    end
+    function point:onExit() release(self) end
     fallbackPoints[id] = point
 end
 
@@ -141,7 +147,8 @@ function Egy.AddBoxZone(data)
             debug = data.debug, options = toOx(data.options),
         })
     elseif target == 'qb-target' then
-        exports['qb-target']:AddBoxZone(name, data.coords, size.x, size.y, {
+        -- qb-target wants the length (y) first, then the width (x)
+        exports['qb-target']:AddBoxZone(name, data.coords, size.y, size.x, {
             name = name, heading = data.rotation or 0.0, debugPoly = data.debug,
             minZ = data.coords.z - size.z / 2 - FLOOR, maxZ = data.coords.z + size.z / 2,
         }, toQb(data.options))
@@ -157,6 +164,7 @@ function Egy.RemoveZone(id)
     elseif target == 'qb-target' then
         exports['qb-target']:RemoveZone(id)
     elseif fallbackPoints[id] then
+        release(fallbackPoints[id])
         fallbackPoints[id]:remove()
         fallbackPoints[id] = nil
     end

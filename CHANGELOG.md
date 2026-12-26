@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4
+
+- `Egy.RegisterUsable` works on ox_core, ND_Core and vRP 2. On vRP the item is created for you if it isn't in `cfg/items.lua`. Restart the server after updating.
+- Without a target script, two zones close to each other no longer hide each other's prompt, and E only uses the closest one.
+- Zones that aren't square have the right shape in qb-target.
+
 ## 0.3.3
 
 - `Egy.RemoveWeapon` also takes a weapon the player has equipped on vRP 2. Restart the server after updating.

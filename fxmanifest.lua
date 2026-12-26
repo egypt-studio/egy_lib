@@ -5,7 +5,7 @@ lua54 'yes'
 name 'egy_lib'
 author 'Egypt Studio'
 description 'Egypt Studio shared library: framework bridge (ESX / QBCore / Qbox / ox_core / ND_Core / vRP 2) + UI (Notify, Progress, Confirm, Context, Input, TextUI) + security helpers'
-version '0.3.3'
+version '0.3.4'
 
 dependencies {
     'ox_lib',
